@@ -125,6 +125,14 @@ export function HomeScreen() {
           accessibilityHint="Add your medicines so scanned medicines are checked for label warnings">
           <Text style={styles.prefsLinkText}>💊 My Medicines: check labels against what you take ›</Text>
         </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.prefsLink}
+          onPress={() => navigation.navigate('MyStores')}
+          accessibilityRole="button"
+          accessibilityLabel="My stores"
+          accessibilityHint="Save the stores you shop at to see prices, sales and aisles on your lists">
+          <Text style={styles.prefsLinkText}>🏬 My Stores: prices, sales and aisles for your lists ›</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Daily tip */}

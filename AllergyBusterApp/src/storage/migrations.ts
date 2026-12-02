@@ -145,6 +145,22 @@ export const MIGRATIONS: string[][] = [
        PRIMARY KEY (recall_id, gtin)
      )`,
   ],
+
+  // 6: stores (2.0 M15) and per-list store + fulfilment (M13). A store is a
+  // retailer location the user saved (Kroger first). On device only.
+  [
+    `CREATE TABLE store (
+       id            TEXT PRIMARY KEY,
+       retailer      TEXT NOT NULL,
+       location_id   TEXT NOT NULL,
+       name          TEXT NOT NULL,
+       address       TEXT NOT NULL DEFAULT '',
+       sort_order    INTEGER NOT NULL DEFAULT 0,
+       added_at      TEXT NOT NULL
+     )`,
+    'ALTER TABLE shopping_list ADD COLUMN store_id TEXT REFERENCES store(id) ON DELETE SET NULL',
+    "ALTER TABLE shopping_list ADD COLUMN fulfilment TEXT NOT NULL DEFAULT 'in_store'",
+  ],
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

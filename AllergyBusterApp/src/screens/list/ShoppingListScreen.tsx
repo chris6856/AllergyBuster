@@ -12,19 +12,23 @@ import {
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {borderRadius, colors, fontSizes, spacing} from '../../constants/theme';
-import {ShoppingListItem} from '../../types/pantry';
+import {FULFILMENT_LABELS, ShoppingListItem} from '../../types/pantry';
 import {useListActions, useListItems, useSavedProducts, useShoppingLists} from '../../hooks/usePantry';
 import {ApprovalBadge} from '../../components/ApprovalBadge';
 import {ListOptionsSheet, ListOptionsTarget} from '../../components/ListOptionsSheet';
 import {AdvisorCard} from '../../components/AdvisorCard';
 import {VoiceAddSheet} from '../../components/VoiceAddSheet';
+import {ListStoreSheet} from '../../components/ListStoreSheet';
+import {useStoreActions, useStoreInfo, useStores} from '../../hooks/useStores';
+import {describeStoreInfo, StoreItemInfo} from '../../services/krogerStores';
 import {displayProductName, productListLabel} from '../../utils/productRecord';
-import {ListStackScreenProps} from '../../navigation/navigationTypes';
+import {ListStackScreenProps, RootNavigationProp} from '../../navigation/navigationTypes';
 
 type Nav = ListStackScreenProps<'ShoppingList'>['navigation'];
 
-function ItemRow({item, onOpen}: {item: ShoppingListItem; onOpen?: () => void}) {
+function ItemRow({item, info, onOpen}: {item: ShoppingListItem; info?: StoreItemInfo; onOpen?: () => void}) {
   const {check, quantity} = useListActions();
+  const store = info ? describeStoreInfo(info) : null;
   return (
     <View style={[styles.item, item.checked && styles.itemChecked]}>
       <TouchableOpacity
@@ -38,6 +42,12 @@ function ItemRow({item, onOpen}: {item: ShoppingListItem; onOpen?: () => void}) 
       <TouchableOpacity style={styles.itemBody} onPress={onOpen} disabled={!onOpen} accessibilityRole={onOpen ? 'button' : 'text'}>
         <Text style={[styles.itemLabel, item.checked && styles.itemLabelChecked]} numberOfLines={2}>{item.label}</Text>
         {item.gtin ? <ApprovalBadge status={item.approvalStatus} recheck={item.recheckNeeded} /> : null}
+        {store?.text ? (
+          <Text style={[styles.storeInfo, store.onSale && styles.sale, store.out && styles.outOfStock]} numberOfLines={1}>
+            {store.onSale ? '🏷 ' : ''}
+            {store.text}
+          </Text>
+        ) : null}
         {item.recall ? (
           <Text style={styles.recall} numberOfLines={3}>
             ⚠ FDA recall {item.recall.id} ({item.recall.classification}, {item.recall.status}
@@ -75,6 +85,17 @@ export function ShoppingListScreen() {
   const [newListName, setNewListName] = useState<string | null>(null);
   const [optionsFor, setOptionsFor] = useState<ListOptionsTarget | null>(null);
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [storeSheet, setStoreSheet] = useState(false);
+  const rootNav = useNavigation<RootNavigationProp>();
+  const {data: stores = []} = useStores();
+  const storeActions = useStoreActions();
+  const activeList = lists.find(l => l.id === activeId) ?? null;
+  const store = stores.find(s => s.id === activeList?.storeId) ?? null;
+  const {data: storeInfo = {}} = useStoreInfo(
+    store,
+    items.filter(i => i.gtin).map(i => i.gtin!),
+  );
+  const saleCount = items.filter(i => !i.checked && i.gtin && storeInfo[i.gtin] && describeStoreInfo(storeInfo[i.gtin]).onSale).length;
 
   // If the selected list was deleted, fall back to the first one.
   useEffect(() => {
@@ -161,6 +182,18 @@ export function ShoppingListScreen() {
           )}
         </ScrollView>
 
+        {activeList ? (
+          <TouchableOpacity style={styles.storeRow} onPress={() => setStoreSheet(true)} accessibilityRole="button" accessibilityHint="Choose this list's store and how you'll shop">
+            <Text style={styles.storeRowText} numberOfLines={1}>
+              {store ? `🏬 ${store.name} · ${FULFILMENT_LABELS[activeList.fulfilment]}` : '🏬 Choose a store for prices, sales and aisles'}
+            </Text>
+            <Text style={styles.storeRowLink}>{store ? 'Change ›' : '›'}</Text>
+          </TouchableOpacity>
+        ) : null}
+        {store && saleCount ? (
+          <Text style={styles.saleSummary}>🏷 {saleCount} item{saleCount === 1 ? ' is' : 's are'} on sale at {store.name}</Text>
+        ) : null}
+
         {recallCount ? (
           <View style={[styles.banner, styles.recallBanner]} accessibilityRole="alert">
             <Text style={styles.bannerText}>
@@ -223,13 +256,13 @@ export function ShoppingListScreen() {
           </Text>
         ) : null}
         {unchecked.map(i => (
-          <ItemRow key={i.id} item={i} onOpen={i.gtin ? () => openProduct(i.gtin!) : undefined} />
+          <ItemRow key={i.id} item={i} info={i.gtin ? storeInfo[i.gtin] : undefined} onOpen={i.gtin ? () => openProduct(i.gtin!) : undefined} />
         ))}
         {checked.length ? (
           <>
             <Text style={styles.sectionLabel}>In the cart ({checked.length})</Text>
             {checked.map(i => (
-              <ItemRow key={i.id} item={i} onOpen={i.gtin ? () => openProduct(i.gtin!) : undefined} />
+              <ItemRow key={i.id} item={i} info={i.gtin ? storeInfo[i.gtin] : undefined} onOpen={i.gtin ? () => openProduct(i.gtin!) : undefined} />
             ))}
             <TouchableOpacity onPress={finishTrip} style={styles.finish} accessibilityRole="button">
               <Text style={styles.finishText}>Finish shopping trip</Text>
@@ -270,6 +303,16 @@ export function ShoppingListScreen() {
         onMove={(id, dir) => actions.move.mutate([id, dir])}
         onDelete={confirmDelete}
       />
+      <ListStoreSheet
+        list={storeSheet ? activeList : null}
+        stores={stores}
+        onSave={(storeId, fulfilment) => activeId && storeActions.setForList.mutate([activeId, storeId, fulfilment])}
+        onFindStores={() => {
+          setStoreSheet(false);
+          rootNav.navigate('MyStores');
+        }}
+        onClose={() => setStoreSheet(false)}
+      />
       <VoiceAddSheet
         listId={voiceOpen ? activeId : null}
         listName={lists.find(l => l.id === activeId)?.name ?? 'List'}
@@ -291,6 +334,23 @@ const styles = StyleSheet.create({
   newListInput: {borderWidth: 1, borderColor: colors.primary, borderRadius: borderRadius.full, paddingVertical: spacing.xs, paddingHorizontal: spacing.md, minWidth: 140, fontSize: fontSizes.sm, backgroundColor: colors.surface},
   banner: {backgroundColor: colors.warningLight, borderRadius: borderRadius.md, padding: spacing.sm, marginBottom: spacing.sm},
   bannerText: {fontSize: fontSizes.sm, color: colors.textPrimary},
+  storeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  storeRowText: {flex: 1, fontSize: fontSizes.sm, color: colors.textPrimary},
+  storeRowLink: {fontSize: fontSizes.sm, color: colors.primary, fontWeight: '700', marginLeft: spacing.sm},
+  saleSummary: {fontSize: fontSizes.sm, color: colors.primary, fontWeight: '600', marginBottom: spacing.sm},
+  storeInfo: {fontSize: fontSizes.xs, color: colors.textSecondary, marginTop: 2},
+  sale: {color: colors.primary, fontWeight: '700'},
+  outOfStock: {color: colors.danger},
   recallBanner: {backgroundColor: colors.dangerLight},
   recall: {fontSize: fontSizes.xs, color: colors.danger, fontWeight: '600', marginTop: 2},
   scanToList: {borderWidth: 1, borderColor: colors.primary, borderRadius: borderRadius.lg, paddingVertical: spacing.sm, alignItems: 'center', marginBottom: spacing.sm, backgroundColor: colors.surface},

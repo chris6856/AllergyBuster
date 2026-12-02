@@ -7,6 +7,7 @@ import {OnboardingScreen} from '../screens/OnboardingScreen';
 import {AllergyProfileScreen} from '../screens/AllergyProfileScreen';
 import {PreferencesScreen} from '../screens/PreferencesScreen';
 import {MyMedicinesScreen} from '../screens/MyMedicinesScreen';
+import {MyStoresScreen} from '../screens/MyStoresScreen';
 import {colors} from '../constants/theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -51,6 +52,16 @@ export function RootNavigator() {
         options={{
           headerShown: true,
           title: 'My Medicines',
+          headerTintColor: colors.primary,
+          headerBackTitle: 'Back',
+        }}
+      />
+      <Stack.Screen
+        name="MyStores"
+        component={MyStoresScreen}
+        options={{
+          headerShown: true,
+          title: 'My Stores',
           headerTintColor: colors.primary,
           headerBackTitle: 'Back',
         }}

@@ -51,6 +51,7 @@ export type RootStackParamList = {
   AllergyProfile: undefined;
   Preferences: undefined;
   MyMedicines: undefined;
+  MyStores: undefined;
 };
 
 // --- Typed navigation props ---

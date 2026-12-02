@@ -1,5 +1,5 @@
 import {ProductCategory} from '../types/product';
-import {ApprovalStatus, ShoppingList, ShoppingListItem} from '../types/pantry';
+import {ApprovalStatus, Fulfilment, ShoppingList, ShoppingListItem} from '../types/pantry';
 import {getDb} from './db';
 import {newId, nowIso} from './ids';
 import {SqlRow} from './sqlTypes';
@@ -59,7 +59,7 @@ export async function duplicateList(id: string, name: string): Promise<string> {
   const newListId = newId('list');
   const now = nowIso();
   await db.transaction(async tx => {
-    const {rows: src} = await tx.execute('SELECT sort_order FROM shopping_list WHERE id = ?', [id]);
+    const {rows: src} = await tx.execute('SELECT sort_order, store_id, fulfilment FROM shopping_list WHERE id = ?', [id]);
     if (!src[0]) {
       throw new Error('List not found');
     }
@@ -67,8 +67,8 @@ export async function duplicateList(id: string, name: string): Promise<string> {
     // Make room directly after the original.
     await tx.execute('UPDATE shopping_list SET sort_order = sort_order + 1 WHERE sort_order > ?', [order]);
     await tx.execute(
-      'INSERT INTO shopping_list (id, name, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
-      [newListId, trimmed, order + 1, now, now],
+      'INSERT INTO shopping_list (id, name, sort_order, created_at, updated_at, store_id, fulfilment) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [newListId, trimmed, order + 1, now, now, src[0].store_id == null ? null : String(src[0].store_id), String(src[0].fulfilment ?? 'in_store')],
     );
     const {rows: items} = await tx.execute(
       'SELECT gtin, label, quantity, sort_order FROM shopping_list_item WHERE list_id = ? ORDER BY sort_order, added_at',
@@ -107,7 +107,7 @@ export async function moveList(id: string, direction: -1 | 1): Promise<void> {
 export async function getLists(): Promise<ShoppingList[]> {
   const db = await getDb();
   const {rows} = await db.execute(
-    `SELECT l.id, l.name,
+    `SELECT l.id, l.name, l.store_id, l.fulfilment,
             COUNT(i.id) AS item_count,
             COALESCE(SUM(CASE WHEN i.checked = 0 THEN 1 ELSE 0 END), 0) AS unchecked_count
      FROM shopping_list l
@@ -120,6 +120,8 @@ export async function getLists(): Promise<ShoppingList[]> {
     name: String(r.name),
     itemCount: Number(r.item_count),
     uncheckedCount: Number(r.unchecked_count),
+    storeId: r.store_id == null ? null : String(r.store_id),
+    fulfilment: (['in_store', 'pickup', 'delivery'].includes(String(r.fulfilment)) ? String(r.fulfilment) : 'in_store') as Fulfilment,
   }));
 }
 
@@ -292,6 +294,12 @@ export async function getPurchaseHistory(itemKey?: string): Promise<PurchaseEven
     quantity: Number(r.quantity),
     purchasedAt: String(r.purchased_at),
   }));
+}
+
+/** Which saved store a list is for, and how it will be shopped (M13/M15). */
+export async function setListStore(listId: string, storeId: string | null, fulfilment: Fulfilment): Promise<void> {
+  const db = await getDb();
+  await db.execute('UPDATE shopping_list SET store_id = ?, fulfilment = ?, updated_at = ? WHERE id = ?', [storeId, fulfilment, nowIso(), listId]);
 }
 
 /** Purchase keys of everything still to buy on any list (for the Shopping Advisor). */

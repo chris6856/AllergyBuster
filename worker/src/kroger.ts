@@ -267,8 +267,9 @@ async function handleLocations(url: URL, env: KrogerEnv): Promise<Response> {
     const res = await krogerGet<{data: RawLocation[]}>(env, '/locations', {
       'filter.zipCode.near': zip,
       'filter.radiusInMiles': String(radius),
-      // Over-fetch: internal nodes are filtered out after Kroger applies the limit.
-      'filter.limit': String(Math.min(200, limit * 3)),
+      // Over-fetch: internal nodes are filtered out after Kroger applies the
+      // limit; in dense areas small limits returned too few real stores.
+      'filter.limit': String(Math.min(200, Math.max(20, limit * 3))),
     });
     return (res.data ?? []).filter(isShopperFacing).slice(0, limit).map(shapeLocation);
   });
@@ -317,6 +318,56 @@ async function handleProducts(url: URL, env: KrogerEnv): Promise<Response> {
 
 export type KrogerProduct = ReturnType<typeof shapeProduct>;
 
+/** Kroger's filter.productId takes at most 50 IDs per request. */
+const MAX_IDS_PER_CALL = 50;
+const MAX_GTINS = 60;
+
+/**
+ * GET /kroger/prices?locationId=&gtins=g1,g2,…  (2.0 M15/M18)
+ * Store price, promo (sale), stock and aisle for a shopping list's items in
+ * as few Kroger calls as possible. Not cached here (prices change; the app
+ * caches briefly). Response: {items: {[gtin]: product}}; unknown gtins absent.
+ */
+async function handlePrices(url: URL, env: KrogerEnv): Promise<Response> {
+  const locationId = url.searchParams.get('locationId') ?? '';
+  if (!LOCATION_ID_RE.test(locationId)) {
+    return json({error: 'locationId is required'}, 400);
+  }
+  const gtins = [...new Set((url.searchParams.get('gtins') ?? '').split(',').map(g => g.trim()).filter(g => /^\d{8,14}$/.test(g) && g.replace(/^0+/, '').length >= 6))];
+  // (Codes with < 6 significant digits are store-internal item numbers, not product barcodes.)
+  if (gtins.length === 0 || gtins.length > MAX_GTINS) {
+    return json({error: `gtins must list 1–${MAX_GTINS} barcodes`}, 400);
+  }
+  const owner = new Map<string, string>(); // Kroger productId → requested gtin
+  const primary = new Set<string>(); // the check-digit-stripped reading, which Kroger uses for real barcodes
+  for (const g of gtins) {
+    upcCandidates(g).forEach((c, i) => {
+      if (!owner.has(c)) {
+        owner.set(c, g);
+        if (i === 0) {
+          primary.add(c);
+        }
+      }
+    });
+  }
+  const ids = [...owner.keys()];
+  const items: Record<string, KrogerProduct> = {};
+  for (let i = 0; i < ids.length; i += MAX_IDS_PER_CALL) {
+    const res = await krogerGet<{data: RawProduct[]}>(env, '/products', {
+      'filter.productId': ids.slice(i, i + MAX_IDS_PER_CALL).join(','),
+      'filter.locationId': locationId,
+      'filter.limit': String(MAX_IDS_PER_CALL),
+    });
+    for (const raw of res.data ?? []) {
+      const g = owner.get(raw.productId);
+      if (g && (!items[g] || primary.has(raw.productId))) {
+        items[g] = shapeProduct(raw);
+      }
+    }
+  }
+  return json({items});
+}
+
 /**
  * Kroger catalog match for a scanned barcode, for use by other endpoints
  * (e.g. /lookup). Shares the /kroger/products cache. Throws on Kroger errors.
@@ -355,6 +406,9 @@ export async function handleKroger(request: Request, env: KrogerEnv): Promise<Re
     }
     if (url.pathname === '/kroger/products') {
       return await handleProducts(url, env);
+    }
+    if (url.pathname === '/kroger/prices') {
+      return await handlePrices(url, env);
     }
     return json({error: 'Not found'}, 404);
   } catch (err) {
