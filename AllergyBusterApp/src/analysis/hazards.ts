@@ -184,7 +184,24 @@ function cmrText(cmr: string): string {
     .join(', ');
 }
 
-const NOT_THE_DOSE = 'A listing describes the substance, not the amount in this product.';
+/** OEHHA's "cancer", "developmental, female, male" → readable wording. */
+export function prop65Toxicity(t: string): string {
+  const map: Record<string, string> = {
+    cancer: 'cancer',
+    developmental: 'developmental toxicity',
+    female: 'female reproductive toxicity',
+    male: 'male reproductive toxicity',
+  };
+  const parts = t
+    .toLowerCase()
+    .split(',')
+    .map(x => x.trim())
+    .filter(Boolean)
+    .map(x => map[x] ?? x);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0] ?? '';
+}
+
+const NOT_THE_DOSE ='A listing describes the substance, not the amount in this product.';
 
 export function toFinding(m: HazardMatch): Finding {
   const e = m.entry;
@@ -226,7 +243,7 @@ export function toFinding(m: HazardMatch): Finding {
         level: e.level,
         title: `California Prop 65: ${e.title}`,
         detail: [
-          e.toxicity && `Listed as known to the State of California to cause ${e.toxicity.toLowerCase()}.`,
+          e.toxicity && `Listed as known to the State of California to cause ${prop65Toxicity(e.toxicity)}.`,
           e.qualifier && `The listing applies to: ${e.qualifier}.`,
           NOT_THE_DOSE,
         ].filter(Boolean).join(' '),

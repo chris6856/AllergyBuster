@@ -101,3 +101,31 @@ describe('warnings first: scan to list', () => {
     expect(assessForList(product('Aqua, Triclosan'), [], null).verdict).toBe('add');
   });
 });
+
+describe('California Prop 65 (real OEHHA list)', () => {
+  it('is loaded with its publication date', () => {
+    expect(HAZARD_SOURCES.find(s => s.id === 'prop65')?.updated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('flags an unqualified listing as an alert with readable toxicity wording', () => {
+    const s = analyzeHazards(product('Water, Acrylamide', {category: 'household'}))!;
+    const f = s.findings.find(x => x.title === 'California Prop 65: Acrylamide');
+    expect(f?.level).toBe('alert');
+    expect(f?.detail).toMatch(/to cause (cancer|developmental toxicity and male reproductive toxicity)\./);
+  });
+
+  it('shows form-specific listings as cautions with the qualifier', () => {
+    const f = findHazards(product('Aqua, Titanium Dioxide', {category: 'household'})).find(m => m.entry.source === 'prop65');
+    expect(f?.entry.level).toBe('caution');
+    expect(f?.entry.qualifier).toMatch(/airborne/);
+  });
+
+  it('does not flag aloe vera or silica from comma-containing official names (false-alarm regression)', () => {
+    const hits = findHazards(product('Aqua, Aloe Vera, Silica, Glycerin', {category: 'household'}));
+    expect(hits.filter(h => h.entry.source === 'prop65')).toEqual([]);
+  });
+
+  it('applies to food too', () => {
+    expect(analyzeHazards(product('Potatoes, Acrylamide', {category: 'food'}))?.level).toBe('alert');
+  });
+});

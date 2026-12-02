@@ -80,6 +80,26 @@ export function normName(s) {
 }
 const CAS_RE = /\b\d{2,7}-\d{2}-\d\b/g;
 const casList = s => [...new Set(String(s || '').match(CAS_RE) || [])];
+/**
+ * Official chemical names are matched only as whole names: commas inside
+ * them are part of the name ("Aloe vera, non-decolorized whole leaf
+ * extract", "Silica, crystalline"). Splitting them would make "aloe vera"
+ * or "silica" alone match and cause false alarms.
+ */
+const wholeNames = (...cells) => {
+  const out = new Set();
+  for (const cell of cells) {
+    for (const part of String(cell || '').split(/[\n;]/)) {
+      const n = normName(part);
+      if (n.length >= 4 && n.length <= 140 && n !== '-' && !/exception|annex|entry \d/.test(n)) {
+        out.add(n);
+      }
+    }
+  }
+  return [...out];
+};
+
+/** Columns that really are comma-separated lists of ingredient names. */
 const nameList = (...cells) => {
   const out = new Set();
   for (const cell of cells) {
@@ -150,7 +170,7 @@ function annexII(rows) {
       source: 'eu_annex_ii',
       ref: r[0].trim(),
       title: clip(r[cName].replace(/\s*\(INN\)/i, ''), 120),
-      names: nameList(r[cName], r[cIngr], r[cIupac]),
+      names: [...new Set([...wholeNames(r[cName], r[cIupac]), ...nameList(r[cIngr])])],
       cas: casList(r[cCas]),
       level: cmr ? 'alert' : 'caution',
       cmr: cmr || undefined,
@@ -169,7 +189,7 @@ function annexIII(rows, source = 'eu_annex_iii') {
     source,
     ref: r[0].trim(),
     title: clip(r[cInci] && r[cInci] !== '-' ? r[cInci] : r[cName], 120),
-    names: nameList(r[cName], r[cInci], r[cIngr]),
+    names: [...new Set([...wholeNames(r[cName], r[cInci]), ...nameList(r[cIngr])])],
     cas: casList(r[cCas]),
     level: 'info',
     limits: clip([r[cTypes], r[cMax] && `max ${r[cMax]}`, r[cOther]].filter(x => x && x.trim() && x.trim() !== '-').join('; ')),
@@ -195,7 +215,7 @@ export function prop65(rows) {
     return {
       source: 'prop65',
       title: clip(name, 140),
-      names: nameList(name.replace(/\([^)]*\)/g, ''), name),
+      names: wholeNames(name.replace(/\([^)]*\)/g, '').trim(), name),
       cas: casList(r[cCas]),
       level: qualifier ? 'caution' : 'alert',
       toxicity: clip(r[cTox], 80),
@@ -203,6 +223,21 @@ export function prop65(rows) {
       listed: r[cDate] ? clip(r[cDate], 20) : undefined,
     };
   });
+}
+
+/** The list's publication date ("31-Jul-26" near the top) as YYYY-MM-DD. */
+export function prop65Version(rows) {
+  const months = {jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12};
+  for (const r of rows.slice(0, 15)) {
+    for (const c of r) {
+      const m = /^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/.exec(c.trim());
+      if (m && months[m[2].toLowerCase()]) {
+        const y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+        return `${y}-${String(months[m[2].toLowerCase()]).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      }
+    }
+  }
+  return undefined;
 }
 
 async function main() {
@@ -220,9 +255,10 @@ async function main() {
   );
 
   if (existsSync(PROP65_FILE)) {
-    const p = prop65(parseCsv(readFileSync(PROP65_FILE, 'utf8')));
+    const rows = parseCsv(readFileSync(PROP65_FILE, 'utf8').replace(/^﻿/, ''));
+    const p = prop65(rows);
     entries.push(...p);
-    sources.push({id: 'prop65', name: 'California Proposition 65 list (OEHHA)', url: PROP65_INFO, updated: new Date().toISOString().slice(0, 10), license: 'Public State of California government list'});
+    sources.push({id: 'prop65', name: 'California Proposition 65 list (OEHHA)', url: PROP65_INFO, updated: prop65Version(rows), license: 'Public State of California government list'});
   } else {
     console.warn(`Prop 65 skipped: save the CSV from ${PROP65_INFO} to data-sources/prop65.csv`);
   }
