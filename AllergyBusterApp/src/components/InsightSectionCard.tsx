@@ -1,7 +1,8 @@
 import React, {useState} from 'react';
 import {Linking, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {borderRadius, colors, fontSizes, spacing} from '../constants/theme';
-import {EVIDENCE_LABELS, Finding, FindingLevel, InsightSection} from '../analysis/types';
+import {EVIDENCE_LABELS, Finding, FindingLevel, InsightSection, SectionId} from '../analysis/types';
+import {useExplanation} from '../hooks/useExplanation';
 
 const LEVEL_COLORS: Record<FindingLevel, {fg: string; bg: string}> = {
   alert: {fg: colors.danger, bg: '#FDECEA'},
@@ -12,7 +13,38 @@ const LEVEL_COLORS: Record<FindingLevel, {fg: string; bg: string}> = {
 
 const LEVEL_ICON: Record<FindingLevel, string> = {alert: '⚠', caution: '!', info: 'i', ok: '✓'};
 
-function FindingRow({f}: {f: Finding}) {
+/**
+ * Sections whose findings come from official records and may be rewritten
+ * in plain language (M10). Allergy and medicine findings are never
+ * paraphrased: their exact wording matters.
+ */
+const EXPLAINABLE: SectionId[] = ['hazards', 'additives', 'packaging', 'fragrance'];
+
+function Explain({f}: {f: Finding}) {
+  const [asked, setAsked] = useState(false);
+  const {data, isFetching, isError} = useExplanation(f, asked);
+  if (!asked) {
+    return (
+      <Text style={styles.explainLink} accessibilityRole="button" onPress={() => setAsked(true)}>
+        Explain in plain words
+      </Text>
+    );
+  }
+  if (isFetching) {
+    return <Text style={styles.explainNote}>Writing a plain-language summary…</Text>;
+  }
+  if (isError || !data) {
+    return <Text style={styles.explainNote}>A plain-language summary isn't available right now. The details above are from the source.</Text>;
+  }
+  return (
+    <View style={styles.explainBox}>
+      <Text style={styles.explainText}>{data}</Text>
+      <Text style={styles.explainNote}>AI-written summary of the details above. The source wording is what counts.</Text>
+    </View>
+  );
+}
+
+function FindingRow({f, explainable}: {f: Finding; explainable: boolean}) {
   const c = LEVEL_COLORS[f.level];
   return (
     <View style={styles.finding}>
@@ -35,6 +67,7 @@ function FindingRow({f}: {f: Finding}) {
             <Text style={styles.source}>Source: {f.source.name}</Text>
           )
         ) : null}
+        {explainable && f.detail && f.source && f.level !== 'ok' ? <Explain f={f} /> : null}
       </View>
     </View>
   );
@@ -82,7 +115,7 @@ export function InsightSectionCard({
       </TouchableOpacity>
       {open ? (
         <View style={styles.body}>
-          {children ?? section.findings.map(f => <FindingRow key={f.id} f={f} />)}
+          {children ?? section.findings.map(f => <FindingRow key={f.id} f={f} explainable={EXPLAINABLE.includes(section.id)} />)}
         </View>
       ) : null}
     </View>
@@ -111,6 +144,10 @@ const styles = StyleSheet.create({
   dotText: {color: colors.white, fontSize: 11, fontWeight: '800'},
   findingBody: {flex: 1},
   findingTitle: {fontSize: fontSizes.sm, fontWeight: '700', color: colors.textPrimary},
+  explainLink: {fontSize: fontSizes.xs, color: colors.primary, fontWeight: '700', marginTop: spacing.xs},
+  explainBox: {backgroundColor: colors.background, borderRadius: borderRadius.md, padding: spacing.sm, marginTop: spacing.xs},
+  explainText: {fontSize: fontSizes.sm, color: colors.textPrimary, lineHeight: 19},
+  explainNote: {fontSize: fontSizes.xs, color: colors.textSecondary, fontStyle: 'italic', marginTop: spacing.xs},
   findingDetail: {fontSize: fontSizes.sm, color: colors.textSecondary, lineHeight: 18, marginTop: 2},
   source: {fontSize: fontSizes.xs, color: colors.textDisabled, marginTop: 2},
   sourceLink: {fontSize: fontSizes.xs, color: colors.primary, marginTop: 2, fontWeight: '600'},

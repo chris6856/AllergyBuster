@@ -24,5 +24,7 @@ export const CHAINS_PROXY_URL = 'https://allergybuster-tips.allergybuster-tips.w
 export const CHAT_PROXY_URL = 'https://allergybuster-tips.allergybuster-tips.workers.dev/chat';
 // Universal barcode lookup (OFF / Open Beauty Facts / Open Products Facts / Edamam)
 export const LOOKUP_URL = 'https://allergybuster-tips.allergybuster-tips.workers.dev/lookup';
+// Plain-language rewrite of one Product Insights finding (2.0 M10)
+export const EXPLAIN_URL = 'https://allergybuster-tips.allergybuster-tips.workers.dev/explain';
 
 export const APP_USER_AGENT = `AllergyBuster/1.0 (${Platform.OS})`;
