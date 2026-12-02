@@ -1,6 +1,7 @@
 import {ProductRecord} from '../types/product';
 import {APPROVAL_LABELS, ApprovalStatus} from '../types/pantry';
 import {matchProfile, profileLabel} from './allergenMatching';
+import {findHazards} from '../analysis/hazards';
 
 export type ListScanVerdict =
   /** Add automatically: nothing in the user's warnings applies. */
@@ -41,6 +42,11 @@ export function assessForList(
   }
   if (saved?.recheckNeeded) {
     reasons.push('Ingredients changed since you reviewed it');
+  }
+  // Warnings first: alert-level hazard listings (e.g. banned in EU cosmetics
+  // with a carcinogen classification) also need a choice.
+  for (const h of findHazards(record).filter(x => x.entry.level === 'alert').slice(0, 2)) {
+    reasons.push(`On a hazard list: ${h.entry.title}`);
   }
   if (reasons.length) {
     return {verdict: 'warn', reasons};

@@ -153,9 +153,9 @@ describe('analyzeProduct', () => {
     expect(noExtras.sections.map(s => s.id)).toEqual(['allergy', 'nutrition']);
   });
 
-  it('personal care: allergy + fragrance', () => {
+  it('personal care: allergy + fragrance + hazard lists', () => {
     const a = analyzeProduct(product({category: 'personal_care', ingredientsText: 'aqua, parfum'}), [], prefs({packaging: false}));
-    expect(a.sections.map(s => s.id)).toEqual(['allergy', 'fragrance']);
+    expect(a.sections.map(s => s.id)).toEqual(['allergy', 'fragrance', 'hazards']);
   });
 
   it('household: warnings first, uses label photo text when given', () => {
