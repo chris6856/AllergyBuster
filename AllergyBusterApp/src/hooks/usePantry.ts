@@ -74,6 +74,8 @@ export function useListItems(listId: string | null | undefined) {
   });
 }
 
+const originOf = (r: ProductRecord) => (r.ingredientsSource === 'label_photo' ? 'photo' : 'lookup');
+
 /** A mutation that refreshes every pantry/list query when it settles. */
 function useAction<A extends unknown[], R>(fn: (...a: A) => Promise<R>) {
   const qc = useQueryClient();
@@ -88,19 +90,19 @@ function useAction<A extends unknown[], R>(fn: (...a: A) => Promise<R>) {
 export function usePantryActions() {
 
   const decide = useAction(async (record: ProductRecord, status: ApprovalStatus) => {
-    await saveProduct(record);
+    await saveProduct(record, originOf(record));
     await setDecision(record.gtin!, status);
   });
   const confirm = useAction((gtin: string, status: ApprovalStatus) => setDecision(gtin, status));
   const undecide = useAction((gtin: string) => clearDecision(gtin));
   const remove = useAction((gtin: string) => removeProduct(gtin));
   const addToList = useAction(async (record: ProductRecord, listId?: string) => {
-    await saveProduct(record);
+    await saveProduct(record, originOf(record));
     const id = listId ?? (await ensureDefaultList());
     await addItem(id, {gtin: record.gtin, label: productListLabel(record.name, record.brand)});
   });
   /** Refresh a saved product's data from a new scan (may set "recheck needed"). */
-  const refresh = useAction((record: ProductRecord) => saveProduct(record));
+  const refresh = useAction((record: ProductRecord) => saveProduct(record, originOf(record)));
 
   return {decide, confirm, undecide, remove, addToList, refresh};
 }

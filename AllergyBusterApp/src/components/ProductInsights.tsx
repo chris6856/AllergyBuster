@@ -48,7 +48,7 @@ export function ProductInsights({record, refreshSaved = false}: {record: Product
 
   const hasData = hasIngredientData(record);
   const analysis = useMemo(
-    () => analyzeProduct(record, profile.allergens, preferences),
+    () => analyzeProduct(record, profile.allergens, preferences, {labelText: record.labelText}),
     [record, profile.allergens, preferences],
   );
 
@@ -59,6 +59,15 @@ export function ProductInsights({record, refreshSaved = false}: {record: Product
         <Text style={styles.category}>{CATEGORY_LABELS[record.category]}</Text>
         {record.category === 'household' ? <Text style={styles.beta}>Beta</Text> : null}
       </View>
+
+      {record.ingredientsSource === 'label_photo' ? (
+        <View style={styles.photoNote}>
+          <Text style={styles.photoNoteText}>
+            📸 Ingredients from your label photo. Text recognition can misread small print, so
+            compare with the package if something looks off.
+          </Text>
+        </View>
+      ) : null}
 
       {/* Recognised, but no ingredient data in any database we search. */}
       {!hasData ? (
@@ -71,7 +80,7 @@ export function ProductInsights({record, refreshSaved = false}: {record: Product
           </Text>
           <TouchableOpacity
             style={styles.labelPromptButton}
-            onPress={() => navigation.navigate('ScanTab', {screen: 'PhotoCapture'})}
+            onPress={() => navigation.navigate('ScanTab', {screen: 'PhotoCapture', params: {forProduct: record}})}
             accessibilityRole="button"
             accessibilityLabel="Scan the ingredient label">
             <Text style={styles.labelPromptButtonText}>📸  Scan the Label</Text>
@@ -129,6 +138,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   sections: {paddingTop: spacing.md},
+  photoNote: {backgroundColor: '#E8F5E9', marginHorizontal: spacing.md, marginTop: spacing.md, borderRadius: borderRadius.md, padding: spacing.sm},
+  photoNoteText: {fontSize: fontSizes.sm, color: colors.textPrimary, lineHeight: 18},
   labelPrompt: {backgroundColor: '#E8F5E9', borderWidth: 1, borderColor: colors.primary, marginHorizontal: spacing.md, marginTop: spacing.md, borderRadius: borderRadius.lg, padding: spacing.md},
   labelPromptTitle: {fontSize: fontSizes.lg, fontWeight: '800', color: colors.primary},
   labelPromptText: {fontSize: fontSizes.sm, color: colors.textPrimary, lineHeight: 18, marginTop: spacing.xs},

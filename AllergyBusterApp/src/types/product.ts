@@ -82,4 +82,8 @@ export interface ProductRecord extends NormalizedProduct {
   sourceUpdatedAt: string | null;
   /** When AllergyBuster fetched it (ISO). */
   fetchedAt: string;
+  /** Where the ingredient list came from (2.0 M9). Absent = product database. */
+  ingredientsSource?: 'database' | 'label_photo';
+  /** Full OCR text of the user's label photo, used for label-warning checks. */
+  labelText?: string;
 }

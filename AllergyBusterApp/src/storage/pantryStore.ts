@@ -1,6 +1,8 @@
 import {ProductCategory, ProductRecord} from '../types/product';
 import {ApprovalStatus, SavedProduct, SnapshotOrigin} from '../types/pantry';
 import {productContentHash} from '../utils/contentHash';
+
+const hasIngredientData = (p: ProductRecord) => p.completeness.hasIngredients || p.completeness.hasAllergenTags;
 import {getDb} from './db';
 import {nowIso} from './ids';
 import {SqlExecutor, SqlRow} from './sqlTypes';
@@ -62,6 +64,16 @@ export async function saveProduct(record: ProductRecord, origin: SnapshotOrigin 
     }
 
     const prev = await latestSnapshot(tx, gtin);
+    // Never replace ingredient data with an empty lookup: e.g. a database that
+    // still has no ingredients must not wipe out the user's label photo (M9).
+    if (prev && !hasIngredientData(record) && prev.hash !== hash) {
+      const {rows: prevRows} = await tx.execute('SELECT record_json FROM product_snapshot WHERE id = ?', [prev.id]);
+      const prevRecord = prevRows[0] ? (JSON.parse(String(prevRows[0].record_json)) as ProductRecord) : null;
+      if (prevRecord && hasIngredientData(prevRecord)) {
+        result = {gtin, snapshotId: prev.id, changed: false, isNew};
+        return;
+      }
+    }
     if (prev && prev.hash === hash) {
       result = {gtin, snapshotId: prev.id, changed: false, isNew};
       return;

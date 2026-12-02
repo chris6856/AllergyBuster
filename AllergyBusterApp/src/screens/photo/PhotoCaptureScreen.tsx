@@ -22,8 +22,9 @@ import {PhotoStackScreenProps} from '../../navigation/navigationTypes';
 
 type Props = PhotoStackScreenProps<'PhotoCapture'>;
 
-export function PhotoCaptureScreen(_props: Props) {
+export function PhotoCaptureScreen({route}: Props) {
   const navigation = useNavigation<Props['navigation']>();
+  const forProduct = route.params?.forProduct;
   const isFocused = useIsFocused();
   const {trialExpired} = useTrialStatus();
   const {isPurchased} = usePurchase();
@@ -63,14 +64,14 @@ export function PhotoCaptureScreen(_props: Props) {
       }
 
       const extraction = extractAllergensFromOcr(ocrText);
-      navigation.navigate('PhotoResult', {rawOcrText: extraction.rawText});
+      navigation.navigate('PhotoResult', {rawOcrText: extraction.rawText, forProduct});
     } catch {
-      navigation.navigate('PhotoResult', {rawOcrText: ''});
+      navigation.navigate('PhotoResult', {rawOcrText: '', forProduct});
     } finally {
       processingRef.current = false;
       setIsProcessing(false);
     }
-  }, [isProcessing, torchOn, navigation]);
+  }, [torchOn, navigation, forProduct]);
 
   if (trialExpired && !isPurchased) {
     return <TrialLockedView />;
