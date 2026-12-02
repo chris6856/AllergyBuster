@@ -218,13 +218,66 @@ export async function removeItem(itemId: string): Promise<void> {
 }
 
 /** After a shopping trip: remove ticked items, or untick them for reuse. */
-export async function finishTrip(listId: string, mode: 'remove' | 'reset'): Promise<void> {
+/** Key that identifies "the same thing" across trips: gtin, else normalised label. */
+export function purchaseItemKey(gtin: string | null, label: string): string {
+  return gtin ? gtin : `label:${label.trim().toLowerCase().replace(/\s+/g, ' ')}`;
+}
+
+/**
+ * After a shopping trip: record the ticked items as purchases (2.0 M16
+ * purchase history), then remove them or untick them for reuse.
+ */
+export async function finishTrip(listId: string, mode: 'remove' | 'reset'): Promise<number> {
   const db = await getDb();
-  if (mode === 'remove') {
-    await db.execute('DELETE FROM shopping_list_item WHERE list_id = ? AND checked = 1', [listId]);
-  } else {
-    await db.execute('UPDATE shopping_list_item SET checked = 0 WHERE list_id = ?', [listId]);
-  }
+  let recorded = 0;
+  await db.transaction(async tx => {
+    const {rows} = await tx.execute(
+      'SELECT gtin, label, quantity FROM shopping_list_item WHERE list_id = ? AND checked = 1',
+      [listId],
+    );
+    const at = nowIso();
+    for (const r of rows) {
+      const gtin = r.gtin == null ? null : String(r.gtin);
+      const label = String(r.label);
+      await tx.execute(
+        `INSERT INTO purchase_event (id, item_key, gtin, label, quantity, list_id, purchased_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [newId('buy'), purchaseItemKey(gtin, label), gtin, label, Number(r.quantity), listId, at],
+      );
+      recorded++;
+    }
+    if (mode === 'remove') {
+      await tx.execute('DELETE FROM shopping_list_item WHERE list_id = ? AND checked = 1', [listId]);
+    } else {
+      await tx.execute('UPDATE shopping_list_item SET checked = 0 WHERE list_id = ?', [listId]);
+    }
+  });
+  return recorded;
+}
+
+export interface PurchaseEvent {
+  itemKey: string;
+  gtin: string | null;
+  label: string;
+  quantity: number;
+  purchasedAt: string;
+}
+
+/** Purchase history, newest first (optionally for one item). */
+export async function getPurchaseHistory(itemKey?: string): Promise<PurchaseEvent[]> {
+  const db = await getDb();
+  const {rows} = await db.execute(
+    `SELECT item_key, gtin, label, quantity, purchased_at FROM purchase_event
+     ${itemKey ? 'WHERE item_key = ?' : ''} ORDER BY purchased_at DESC`,
+    itemKey ? [itemKey] : [],
+  );
+  return rows.map(r => ({
+    itemKey: String(r.item_key),
+    gtin: r.gtin == null ? null : String(r.gtin),
+    label: String(r.label),
+    quantity: Number(r.quantity),
+    purchasedAt: String(r.purchased_at),
+  }));
 }
 
 /** Lists that contain a product (to show "On your list" on the product screen). */

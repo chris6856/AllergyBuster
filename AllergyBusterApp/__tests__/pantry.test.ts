@@ -17,6 +17,8 @@ import {
   ensureDefaultList,
   finishTrip,
   getItems,
+  getPurchaseHistory,
+  purchaseItemKey,
   getLists,
   listsContaining,
   moveList,
@@ -246,6 +248,35 @@ describe('listStore: M12 rename, duplicate, reorder', () => {
     expect((await getLists()).map(l => l.id)).toEqual([a, c, b]);
     await moveList(a, 1);
     expect((await getLists()).map(l => l.id)).toEqual([c, a, b]);
+  });
+});
+
+describe('purchase history (M16)', () => {
+  it('records ticked items when a trip is finished, keyed by gtin or normalised label', async () => {
+    await saveProduct(product());
+    const list = await ensureDefaultList();
+    const cereal = await addItem(list, {gtin: '0016000275263', label: 'Cheerios', quantity: 2});
+    const milk = await addItem(list, {label: '  Whole  Milk '});
+    await addItem(list, {label: 'Bread'}); // not ticked: not a purchase
+    await setChecked(cereal, true);
+    await setChecked(milk, true);
+
+    expect(await finishTrip(list, 'reset')).toBe(2);
+    const history = await getPurchaseHistory();
+    expect(history.map(h => [h.itemKey, h.quantity]).sort()).toEqual([
+      ['0016000275263', 2],
+      ['label:whole milk', 1],
+    ]);
+    expect(await getPurchaseHistory(purchaseItemKey(null, 'whole milk'))).toHaveLength(1);
+    // Items stay on the list, unticked, for next time.
+    expect((await getItems(list)).every(i => !i.checked)).toBe(true);
+  });
+
+  it('records nothing when nothing was ticked', async () => {
+    const list = await ensureDefaultList();
+    await addItem(list, {label: 'Eggs'});
+    expect(await finishTrip(list, 'remove')).toBe(0);
+    expect(await getPurchaseHistory()).toEqual([]);
   });
 });
 

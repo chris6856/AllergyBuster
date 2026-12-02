@@ -84,6 +84,23 @@ export const MIGRATIONS: string[][] = [
        updated_at  TEXT NOT NULL
      )`,
   ],
+
+  // 3: purchase history (2.0 M16), recorded when a shopping trip is
+  // finished. Feeds the Shopping Advisor's replenishment suggestions.
+  // item_key: the gtin for saved products, otherwise "label:<normalised
+  // label>" so free-text items like "milk" are tracked too. On device only.
+  [
+    `CREATE TABLE purchase_event (
+       id            TEXT PRIMARY KEY,
+       item_key      TEXT NOT NULL,
+       gtin          TEXT,
+       label         TEXT NOT NULL,
+       quantity      INTEGER NOT NULL DEFAULT 1,
+       list_id       TEXT,
+       purchased_at  TEXT NOT NULL
+     )`,
+    'CREATE INDEX idx_purchase_item ON purchase_event (item_key, purchased_at)',
+  ],
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

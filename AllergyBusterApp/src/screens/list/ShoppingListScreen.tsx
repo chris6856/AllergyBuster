@@ -106,7 +106,7 @@ export function ShoppingListScreen() {
     ]);
 
   const finishTrip = () =>
-    Alert.alert('Finish shopping trip', 'What should happen to the items you ticked?', [
+    Alert.alert('Finish shopping trip', 'Ticked items are saved to your purchase history (on this phone) to help with restock suggestions. What should happen to them on this list?', [
       {text: 'Cancel', style: 'cancel'},
       {text: 'Keep for next time', onPress: () => activeId && actions.finish.mutate([activeId, 'reset'])},
       {text: 'Remove them', style: 'destructive', onPress: () => activeId && actions.finish.mutate([activeId, 'remove'])},
