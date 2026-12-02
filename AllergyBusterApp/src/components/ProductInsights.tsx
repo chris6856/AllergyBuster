@@ -4,6 +4,9 @@ import {MainTabNavigationProp} from '../navigation/navigationTypes';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {ProductRecord, ProductCategory, SOURCE_LABELS} from '../types/product';
 import {analyzeProduct} from '../analysis';
+import {analyzeMedicines, labelTextFromDrugFactsPhoto, labelTextFromDrugLabel} from '../analysis/medicines';
+import {useMedicines} from '../hooks/useMedicines';
+import {useDrugLabel} from '../hooks/useDrugLabel';
 import {useAllergyProfile} from '../providers/AllergyProfileProvider';
 import {usePreferences} from '../providers/PreferencesProvider';
 import {usePantryActions, useSavedProduct} from '../hooks/usePantry';
@@ -47,10 +50,25 @@ export function ProductInsights({record, refreshSaved = false}: {record: Product
   }, [refreshSaved, saved, record, refresh]);
 
   const hasData = hasIngredientData(record);
-  const analysis = useMemo(
-    () => analyzeProduct(record, profile.allergens, preferences, {labelText: record.labelText}),
-    [record, profile.allergens, preferences],
-  );
+  const {data: medicines = []} = useMedicines();
+  const {data: drugLabel} = useDrugLabel(record.gtin, medicines.length > 0);
+
+  const analysis = useMemo(() => {
+    const base = analyzeProduct(record, profile.allergens, preferences, {labelText: record.labelText});
+    // Medicine Check (2.0 M19): FDA label for the barcode, or a photographed
+    // Drug Facts panel. Shown right after the first section.
+    const label = drugLabel
+      ? labelTextFromDrugLabel(drugLabel)
+      : record.labelText
+        ? labelTextFromDrugFactsPhoto(record.labelText)
+        : null;
+    const med = analyzeMedicines(label, medicines);
+    if (!med) {
+      return base;
+    }
+    const [first, ...rest] = base.sections;
+    return {sections: [first, med, ...rest]};
+  }, [record, profile.allergens, preferences, drugLabel, medicines]);
 
   return (
     <View>
