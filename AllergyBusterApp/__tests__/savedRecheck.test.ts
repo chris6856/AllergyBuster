@@ -103,7 +103,7 @@ describe('weekly recheck of saved products', () => {
   it("doesn't notify when nothing changed, or for products saved without a decision", async () => {
     const notify = jest.fn();
     await saveProduct(product('0000000000048'), 'lookup'); // no decision
-    const changedDb = {...database, [A]: product(A), '0000000000048': product('0000000000048', {ingredientsText: 'new'})};
+    const changedDb: Record<string, ProductRecord> = {...database, [A]: product(A), '0000000000048': product('0000000000048', {ingredientsText: 'new'})};
     const result = await runWeeklyRecheck(notify, NOW, async g => changedDb[g] ?? null);
     expect(result?.changed).toEqual([]);
     expect(notify).not.toHaveBeenCalled();
