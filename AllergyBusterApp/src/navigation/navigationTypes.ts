@@ -27,6 +27,7 @@ export type ProductsStackParamList = {
 
 export type ListStackParamList = {
   ShoppingList: {listId?: string} | undefined;
+  ScanToList: {listId: string; listName: string};
 };
 
 // --- Tab param list ---

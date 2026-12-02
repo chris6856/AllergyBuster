@@ -160,6 +160,16 @@ export function ShoppingListScreen() {
           </View>
         ) : null}
 
+        {activeId ? (
+          <TouchableOpacity
+            style={styles.scanToList}
+            onPress={() => navigation.navigate('ScanToList', {listId: activeId, listName: lists.find(l => l.id === activeId)?.name ?? 'List'})}
+            accessibilityRole="button"
+            accessibilityHint="Scan barcodes to add products to this list">
+            <Text style={styles.scanToListText}>📷  Scan items to this list</Text>
+          </TouchableOpacity>
+        ) : null}
+
         <View style={styles.addRow}>
           <TextInput
             value={text}
@@ -244,6 +254,8 @@ const styles = StyleSheet.create({
   newListInput: {borderWidth: 1, borderColor: colors.primary, borderRadius: borderRadius.full, paddingVertical: spacing.xs, paddingHorizontal: spacing.md, minWidth: 140, fontSize: fontSizes.sm, backgroundColor: colors.surface},
   banner: {backgroundColor: colors.warningLight, borderRadius: borderRadius.md, padding: spacing.sm, marginBottom: spacing.sm},
   bannerText: {fontSize: fontSizes.sm, color: colors.textPrimary},
+  scanToList: {borderWidth: 1, borderColor: colors.primary, borderRadius: borderRadius.lg, paddingVertical: spacing.sm, alignItems: 'center', marginBottom: spacing.sm, backgroundColor: colors.surface},
+  scanToListText: {color: colors.primary, fontWeight: '700', fontSize: fontSizes.md},
   addRow: {flexDirection: 'row', marginBottom: spacing.sm},
   addInput: {flex: 1, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, fontSize: fontSizes.md},
   addButton: {backgroundColor: colors.primary, borderRadius: borderRadius.lg, paddingHorizontal: spacing.md, justifyContent: 'center', marginLeft: spacing.xs},
