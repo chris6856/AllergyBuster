@@ -176,7 +176,7 @@ describe('recall sync and list matching', () => {
       completeness: {hasIngredients: true, hasAllergenTags: true},
       category: 'food',
     };
-    const a = assessForList(record, [], null, await recallsForGtin('4751048940099'));
+    const a = assessForList(record, [], null, {recalls: await recallsForGtin('4751048940099')});
     expect(a.verdict).toBe('warn');
     expect(a.reasons[0]).toBe('FDA recall (Class I, Ongoing): Contaminated with Listeria monocytogenes');
   });

@@ -2,8 +2,12 @@ import {httpClient} from '../src/services/http';
 import {fetchLabelByBarcode, ndcCandidates, parseLabel} from '../src/services/drugLabel';
 import {analyzeMedicines, checkMedicines, labelTextFromDrugFactsPhoto, labelTextFromDrugLabel} from '../src/analysis/medicines';
 import {Medicine} from '../src/types/medicine';
+import {assessForList} from '../src/utils/listScanCheck';
+import {medicineCheckForScan} from '../src/services/medicineScan';
+import {listMedicines as listMedicinesMock} from '../src/storage/medicineStore';
 
 jest.mock('../src/services/http', () => ({httpClient: {get: jest.fn()}}));
+jest.mock('../src/storage/medicineStore', () => ({listMedicines: jest.fn()}));
 const mockGet = httpClient.get as jest.Mock;
 
 // Trimmed from the live openFDA label for Robitussin DM (2026-12-02).
@@ -143,5 +147,59 @@ Keep out of reach of children`;
 
   it('ignores photos that are not Drug Facts panels', () => {
     expect(labelTextFromDrugFactsPhoto('Ingredients: water, sugar')).toBeNull();
+  });
+});
+
+describe('scan-to-list Medicine Check', () => {
+  const record: any = {
+    gtin: '0300318760129',
+    allergens: {declared: [], traces: []},
+    ingredientsText: '',
+    additives: [],
+    category: 'personal_care',
+    completeness: {hasIngredients: true, hasAllergenTags: true},
+  };
+  const label = labelTextFromDrugLabel(parseLabel(ROBITUSSIN));
+
+  it('warns before adding a product whose label warns about the user\'s medicine, with the disclaimer', () => {
+    const a = assessForList(record, [], null, {medicineFindings: checkMedicines(label, [TRANYLCYPROMINE])});
+    expect(a.verdict).toBe('warn');
+    expect(a.reasons).toEqual(['Label warning relevant to tranylcypromine (MAOI)']);
+    expect(a.disclaimer).toMatch(/Ask your pharmacist/);
+  });
+
+  it('adds without a disclaimer when the label has nothing about the user\'s medicines', () => {
+    expect(assessForList(record, [], null, {medicineFindings: checkMedicines(label, [SOTALOL])})).toEqual({verdict: 'add', reasons: []});
+  });
+
+  it('never presents a drug as checked when its label could not be found', () => {
+    const a = assessForList(record, [], null, {medicineLabelMissing: true});
+    expect(a.verdict).toBe('add_with_note');
+    expect(a.reasons[0]).toMatch(/Couldn't find its FDA label/);
+    expect(a.disclaimer).toBeDefined();
+  });
+});
+
+describe('medicineCheckForScan', () => {
+  const listMedicines = listMedicinesMock as jest.Mock;
+
+  beforeEach(() => mockGet.mockReset());
+
+  it('sends nothing for non-drug barcodes or users without medicines', async () => {
+    listMedicines.mockResolvedValue([TRANYLCYPROMINE]);
+    expect(await medicineCheckForScan('0016000275263')).toEqual({});
+    listMedicines.mockResolvedValue([]);
+    expect(await medicineCheckForScan('0300318760129')).toEqual({});
+    expect(mockGet).not.toHaveBeenCalled();
+  });
+
+  it('checks the FDA label for drug barcodes, and reports a missing label', async () => {
+    listMedicines.mockResolvedValue([TRANYLCYPROMINE]);
+    mockGet.mockResolvedValue({data: {results: [ROBITUSSIN]}});
+    const r = await medicineCheckForScan('0300318760129');
+    expect(r.medicineFindings?.[0].title).toBe('Label warning relevant to tranylcypromine (MAOI)');
+
+    mockGet.mockRejectedValue(new Error('offline'));
+    expect(await medicineCheckForScan('0300318760129')).toEqual({medicineLabelMissing: true});
   });
 });

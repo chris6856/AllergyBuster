@@ -14,6 +14,7 @@ import {useAllergyProfile} from '../../providers/AllergyProfileProvider';
 import {getProductByBarcode, hasIngredientData} from '../../services/productService';
 import {getSavedProduct, saveProduct} from '../../storage/pantryStore';
 import {recallsForGtin} from '../../storage/recallStore';
+import {medicineCheckForScan} from '../../services/medicineScan';
 import {addItem, getItems, setQuantity} from '../../storage/listStore';
 import {ProductRecord} from '../../types/product';
 import {assessForList, ListScanAssessment} from '../../utils/listScanCheck';
@@ -95,7 +96,10 @@ export function ScanToListScreen() {
           record,
           profile.allergens,
           saved ? {status: saved.approval?.status ?? null, recheckNeeded: saved.recheckNeeded} : null,
-          await recallsForGtin(record.gtin).catch(() => []),
+          {
+            recalls: await recallsForGtin(record.gtin).catch(() => []),
+            ...(await medicineCheckForScan(record.gtin)),
+          },
         );
         if (assessment.verdict === 'warn') {
           setCard({kind: 'warn', record, assessment});
@@ -247,7 +251,8 @@ function ResultCard({
       return (
         <View style={[styles.card, note ? styles.cardNote : styles.cardOk]}>
           <Text style={styles.cardTitle}>✓ Added: {name}</Text>
-          {note ? <Text style={styles.cardText}>{card.assessment.reasons[0]}</Text> : null}
+          {note ? card.assessment.reasons.map(r => <Text key={r} style={styles.cardText}>{r}</Text>) : null}
+          {card.assessment.disclaimer ? <Text style={styles.disclaimer}>{card.assessment.disclaimer}</Text> : null}
           <TouchableOpacity onPress={() => onUndo(card.itemId, name)} accessibilityRole="button" style={styles.linkBtn}>
             <Text style={styles.link}>Undo</Text>
           </TouchableOpacity>
@@ -262,6 +267,7 @@ function ResultCard({
           {card.assessment.reasons.map(r => (
             <Text key={r} style={styles.warnText}>• {r}</Text>
           ))}
+          {card.assessment.disclaimer ? <Text style={styles.disclaimer}>{card.assessment.disclaimer}</Text> : null}
           <View style={styles.rowButtons}>
             <TouchableOpacity style={styles.skip} onPress={onDismiss} accessibilityRole="button">
               <Text style={styles.skipText}>Skip</Text>
@@ -293,6 +299,7 @@ const styles = StyleSheet.create({
   cardOk: {borderLeftColor: colors.primary},
   cardNote: {borderLeftColor: colors.warning},
   cardWarn: {borderLeftColor: colors.danger},
+  disclaimer: {fontSize: fontSizes.xs, color: colors.textSecondary, marginTop: spacing.xs, fontStyle: 'italic'},
   row: {flexDirection: 'row', alignItems: 'center'},
   cardTitle: {fontSize: fontSizes.md, fontWeight: '800', color: colors.textPrimary, marginBottom: 2},
   cardText: {fontSize: fontSizes.sm, color: colors.textSecondary, lineHeight: 18},

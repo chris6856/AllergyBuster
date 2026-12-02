@@ -108,14 +108,17 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
 <style>body{font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;color:#333}h1{color:#2E7D32}h2{margin-top:2em}</style>
 </head><body>
 <h1>AllergyBuster Privacy Policy</h1>
-<p><em>Last updated: November 19, 2026</em></p>
+<p><em>Last updated: December 1, 2026</em></p>
 <p>We do not require an account, we do not sell your data, and we do not link your scans, searches, location or questions to you. The full policy is at <a href="https://allergybusted.com/privacy.html">allergybusted.com/privacy.html</a>.</p>
 <h2>Stored only on your device</h2>
-<p>Your allergy profile, product preferences, saved products and your decisions about them, shopping lists, free-scan count and settings stay on your phone and are not sent to us. They are deleted when you uninstall the app.</p>
+<p>Your allergy profile, product preferences, medicines, saved products and your decisions about them, shopping lists, purchase history, free-scan count and settings stay on your phone and are not sent to us. They are deleted when you uninstall the app.</p>
 <h2>How the app looks things up</h2>
 <ul>
-<li><strong>Barcode scans:</strong> the barcode is sent to our server (Cloudflare Workers), which looks it up in Open Food Facts, Open Beauty Facts, Open Products Facts and Edamam. The barcode and public product information are cached for up to 24 hours (6 hours if not found), not linked to you.</li>
+<li><strong>Barcode scans:</strong> the barcode is sent to our server (Cloudflare Workers), which looks it up in Open Food Facts, Open Beauty Facts, Open Products Facts and Edamam, and if none knows it, Kroger's product catalog. The barcode and public product information are cached for up to 24 hours (6 hours if not found), not linked to you.</li>
 <li><strong>Label photos:</strong> read on your device with on-device text recognition (Google ML Kit). Photos are not uploaded or saved to your photo library.</li>
+<li><strong>Saved product checks:</strong> about once a week, your saved products' barcodes are looked up again the same way, to spot ingredient changes.</li>
+<li><strong>Recall alerts:</strong> the app downloads the FDA's public recall list (openFDA) and checks your shopping lists on your device. Nothing about your lists is sent.</li>
+<li><strong>My Medicines:</strong> medicine names you type are sent directly to the U.S. National Library of Medicine (RxNav) to recognise them. When you have medicines saved and scan a medicine barcode, the barcode is sent directly to openFDA for the product's label, which is checked on your device. Your medicine list never leaves your phone. Medicine Check is not medical advice.</li>
 <li><strong>Product searches:</strong> sent directly to Open Food Facts, and to Edamam if needed.</li>
 <li><strong>Restaurant searches:</strong> your search text and, if you use "near me", your location are sent through our server to the Google Places API. Results are cached for up to 1 hour with the location rounded to roughly 100 meters, without anything that identifies you.</li>
 <li><strong>Ask Jeeves:</strong> your questions and recent conversation messages are sent through our server to Anthropic's Claude API to generate replies. We do not store conversations.</li>
