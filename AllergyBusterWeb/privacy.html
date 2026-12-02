@@ -56,7 +56,7 @@
     <div class="container">
       <div class="page-content">
 
-        <p class="last-updated">Last updated: November 19, 2026</p>
+        <p class="last-updated">Last updated: December 2, 2026</p>
 
         <h2>Overview</h2>
         <p>AllergyBuster ("we," "us," or "our") is committed to protecting your privacy. This Privacy Policy explains what information we collect when you use the AllergyBuster mobile application and website (allergybusted.com), how we use it, and your rights regarding that information.</p>
@@ -74,7 +74,7 @@
         <p>This information is deleted when you uninstall the app.</p>
 
         <h2>How the App Looks Things Up</h2>
-        <p><strong>Barcode scans:</strong> when you scan a barcode, the barcode number is sent to our server (hosted on Cloudflare Workers), which looks it up in Open Food Facts, Open Beauty Facts, Open Products Facts and, for some foods, Edamam. To make repeat lookups faster, our server keeps the barcode and the public product information it found for up to 24 hours (6 hours if nothing was found). This cache is not linked to you or your device. If our server is unavailable, the app asks Open Food Facts and Edamam directly.</p>
+        <p><strong>Barcode scans:</strong> when you scan a barcode, the barcode number is sent to our server (hosted on Cloudflare Workers), which looks it up in Open Food Facts, Open Beauty Facts, Open Products Facts and, for some foods, Edamam. If none of them knows the product, our server may look the barcode up in Kroger's public product catalog to identify it. To make repeat lookups faster, our server keeps the barcode and the public product information it found for up to 24 hours (6 hours if nothing was found). This cache is not linked to you or your device. If our server is unavailable, the app asks Open Food Facts and Edamam directly.</p>
         <p><strong>Label photos:</strong> photos of ingredient labels are read on your device using on-device text recognition (Google ML Kit). Photos are not uploaded to our servers and are not saved to your photo library. The camera's temporary image file stays in the app's temporary storage, which your phone clears automatically.</p>
         <p><strong>Product searches:</strong> search terms are sent directly to Open Food Facts, and to Edamam if Open Food Facts has no results.</p>
         <p><strong>Restaurant searches:</strong> your search text and, if you use "near me", your device's location are sent through our server to the Google Places API to find restaurants. Our server keeps the search results for up to 1 hour, stored with the location rounded to roughly 100 meters and without anything that identifies you. We don't otherwise store your location.</p>
@@ -111,6 +111,7 @@
         <ul>
           <li><strong>Open Food Facts, Open Beauty Facts and Open Products Facts</strong>: open product databases. Barcodes and search terms are sent to them, not linked to your identity.</li>
           <li><strong>Edamam</strong>: food database used when Open Food Facts lacks a product. Barcodes and search terms are sent, not linked to your identity.</li>
+          <li><strong>Kroger product catalog</strong>: used by our server to identify products the open databases don't know. Receives the barcode only.</li>
           <li><strong>Google Places API</strong>: restaurant search. Receives your search text and, if you use "near me", your location.</li>
           <li><strong>Anthropic Claude API</strong>: generates daily tips and Ask Jeeves replies. Receives the questions you type in Ask Jeeves.</li>
           <li><strong>Cloudflare Workers</strong>: hosts our server. Cloudflare may log standard request metadata under its privacy policy.</li>
