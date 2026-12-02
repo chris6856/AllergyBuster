@@ -98,6 +98,26 @@ export async function notifyRecalls(matches: RecallMatch[]): Promise<boolean> {
   return true;
 }
 
+/** Weekly recheck: saved products whose ingredients changed since the user decided. */
+export async function notifyIngredientChanges(changed: {gtin: string; name: string}[]): Promise<boolean> {
+  if (changed.length === 0 || !(await notificationsAllowed())) {
+    return false;
+  }
+  if (Platform.OS === 'android') {
+    await notifee.createChannel({id: CHANNEL_ID, name: 'Weekly Reminders', importance: AndroidImportance.DEFAULT});
+  }
+  await notifee.displayNotification({
+    id: 'saved_recheck',
+    title: changed.length === 1 ? `Ingredients changed: ${changed[0].name}` : `${changed.length} saved products changed ingredients`,
+    body:
+      changed.length === 1
+        ? 'It changed since you reviewed it. Open My Products to check it again before you buy.'
+        : `${changed.map(c => c.name).slice(0, 3).join(', ')}. Open My Products to check them again before you buy.`,
+    android: {channelId: CHANNEL_ID, pressAction: {id: 'default'}},
+  });
+  return true;
+}
+
 export async function scheduleWeeklyReminders(): Promise<void> {
   if (!(await notificationsAllowed())) {
     return;
