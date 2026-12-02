@@ -1,11 +1,12 @@
-import React from 'react';
-import {ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {borderRadius, colors, fontSizes, spacing} from '../constants/theme';
 import {usePreferences} from '../providers/PreferencesProvider';
 import {useAllergyProfile} from '../providers/AllergyProfileProvider';
 import {profileLabel} from '../utils/allergenMatching';
 import {RootNavigationProp} from '../navigation/navigationTypes';
+import {useAdvisorActions, useAdvisorSettings} from '../hooks/useAdvisor';
 
 // Presets as % of FDA Daily Value per serving (5% DV = low, 20% DV = high).
 const SUGAR_PRESETS_G = [5, 10, 15, 25];           // 10%, 20%, 30%, 50% of 50 g
@@ -35,6 +36,38 @@ function ToggleRow(props: {
       </View>
       {props.value && props.children}
     </View>
+  );
+}
+
+/** Shopping Advisor (2.0 M16): the user names it and can turn it off. */
+function AdvisorRow() {
+  const {data: settings} = useAdvisorSettings();
+  const {save} = useAdvisorActions();
+  const [name, setName] = useState(settings?.name ?? '');
+  useEffect(() => setName(settings?.name ?? ''), [settings?.name]);
+  if (!settings) {
+    return null;
+  }
+  return (
+    <ToggleRow
+      title="Shopping Advisor"
+      description="Suggests items you're due to buy again, based on your past shopping trips (on this device only)."
+      value={settings.enabled}
+      onChange={v => save.mutate({...settings, enabled: v})}>
+      <View style={styles.presets}>
+      <Text style={styles.presetLabel}>Your advisor's name</Text>
+      <TextInput
+        style={styles.input}
+        value={name}
+        onChangeText={setName}
+        onEndEditing={() => save.mutate({...settings, name})}
+        placeholder="Shopping Advisor"
+        maxLength={30}
+        returnKeyType="done"
+        accessibilityLabel="Your advisor's name"
+      />
+      </View>
+    </ToggleRow>
   );
 }
 
@@ -154,6 +187,8 @@ export function PreferencesScreen() {
         onChange={v => save({fragrance: v})}
       />
 
+      <AdvisorRow />
+
       <Text style={styles.note}>Saved on this device only.</Text>
     </ScrollView>
   );
@@ -192,5 +227,14 @@ const styles = StyleSheet.create({
   chipText: {fontSize: fontSizes.sm, color: colors.textPrimary, fontWeight: '600'},
   chipTextOn: {color: colors.white},
   hint: {fontSize: fontSizes.xs, color: colors.textSecondary, fontStyle: 'italic', marginTop: spacing.xs},
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: borderRadius.md,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    fontSize: fontSizes.md,
+    color: colors.textPrimary,
+  },
   note: {fontSize: fontSizes.xs, color: colors.textSecondary, fontStyle: 'italic', marginTop: spacing.md, textAlign: 'center'},
 });

@@ -294,6 +294,13 @@ export async function getPurchaseHistory(itemKey?: string): Promise<PurchaseEven
   }));
 }
 
+/** Purchase keys of everything still to buy on any list (for the Shopping Advisor). */
+export async function openItemKeys(): Promise<Set<string>> {
+  const db = await getDb();
+  const {rows} = await db.execute('SELECT gtin, label FROM shopping_list_item WHERE checked = 0');
+  return new Set(rows.map(r => purchaseItemKey(r.gtin == null ? null : String(r.gtin), String(r.label))));
+}
+
 /** Lists that contain a product (to show "On your list" on the product screen). */
 export async function listsContaining(gtin: string): Promise<string[]> {
   const db = await getDb();

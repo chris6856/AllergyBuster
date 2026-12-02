@@ -16,6 +16,7 @@ import {ShoppingListItem} from '../../types/pantry';
 import {useListActions, useListItems, useSavedProducts, useShoppingLists} from '../../hooks/usePantry';
 import {ApprovalBadge} from '../../components/ApprovalBadge';
 import {ListOptionsSheet, ListOptionsTarget} from '../../components/ListOptionsSheet';
+import {AdvisorCard} from '../../components/AdvisorCard';
 import {displayProductName, productListLabel} from '../../utils/productRecord';
 import {ListStackScreenProps} from '../../navigation/navigationTypes';
 
@@ -176,6 +177,8 @@ export function ShoppingListScreen() {
             </Text>
           </View>
         ) : null}
+
+        {activeId ? <AdvisorCard listId={activeId} /> : null}
 
         {activeId ? (
           <TouchableOpacity
