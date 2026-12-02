@@ -4,6 +4,7 @@ import {runMigrations} from '../src/storage/migrations';
 import {setDbForTesting} from '../src/storage/db';
 import {addStore, listStores, removeStore} from '../src/storage/storeStore';
 import {createList, duplicateList, getLists, setListStore} from '../src/storage/listStore';
+import * as loyalty from '../src/storage/loyaltyStore';
 import {nodeDb} from '../test-utils/nodeSqlite';
 
 jest.mock('@op-engineering/op-sqlite', () => ({open: jest.fn()}));
@@ -84,5 +85,28 @@ describe('saved stores and list store/fulfilment', () => {
       [null, 'pickup'],
       [null, 'pickup'],
     ]);
+  });
+});
+
+describe('loyalty number', () => {
+  beforeEach(async () => {
+    const db = nodeDb();
+    await runMigrations(db);
+    setDbForTesting(db);
+  });
+
+  it('accepts a phone-number Alt ID or card number, digits only', () => {
+    expect(loyalty.cleanLoyaltyNumber('(513) 555-0100')).toBe('5135550100');
+    expect(loyalty.cleanLoyaltyNumber('4800 1234 5678')).toBe('480012345678');
+    expect(loyalty.cleanLoyaltyNumber('12345')).toBeNull();
+    expect(loyalty.formatLoyaltyNumber('5135550100')).toBe('513 555 0100');
+    expect(loyalty.formatLoyaltyNumber('480012345678')).toBe('4800 1234 5678');
+  });
+
+  it('saves and removes it on the device', async () => {
+    await loyalty.setLoyaltyNumber('kroger', '5135550100');
+    expect(await loyalty.getLoyaltyNumbers()).toEqual({kroger: '5135550100'});
+    await loyalty.setLoyaltyNumber('kroger', null);
+    expect(await loyalty.getLoyaltyNumbers()).toEqual({});
   });
 });

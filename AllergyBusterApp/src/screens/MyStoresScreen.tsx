@@ -3,6 +3,7 @@ import {ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, Touch
 import {borderRadius, colors, fontSizes, spacing} from '../constants/theme';
 import {findKrogerStores, KrogerLocation, storeAddress, storeDisplayName} from '../services/krogerStores';
 import {useStoreActions, useStores} from '../hooks/useStores';
+import {LoyaltyCard} from '../components/LoyaltyCard';
 
 /**
  * My Stores (2.0 M15): find Kroger stores by ZIP code and save the ones you
@@ -99,6 +100,8 @@ export function MyStoresScreen() {
           )}
         </View>
       ))}
+      <LoyaltyCard />
+
       <Text style={styles.note}>Store prices, sales and stock come from Kroger and can change. Saved on this device only.</Text>
     </ScrollView>
   );
