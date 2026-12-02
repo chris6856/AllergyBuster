@@ -134,6 +134,15 @@ function toItem(r: SqlRow): ShoppingListItem {
     approvalStatus: r.status ? (String(r.status) as ApprovalStatus) : null,
     recheckNeeded: r.status != null && r.approved_hash !== r.latest_hash,
     category: r.category ? (String(r.category) as ProductCategory) : null,
+    recall: r.recall_id
+      ? {
+          id: String(r.recall_id),
+          classification: String(r.recall_class),
+          status: String(r.recall_status),
+          reason: String(r.recall_reason),
+          reportDate: r.recall_date == null ? null : String(r.recall_date),
+        }
+      : null,
   };
 }
 
@@ -143,12 +152,17 @@ export async function getItems(listId: string): Promise<ShoppingListItem[]> {
   const {rows} = await db.execute(
     `SELECT i.id, i.list_id, i.gtin, i.label, i.quantity, i.checked,
             p.category, a.status,
+            rc.id AS recall_id, rc.classification AS recall_class, rc.status AS recall_status,
+            rc.reason AS recall_reason, rc.report_date AS recall_date,
             sa.content_hash AS approved_hash,
             (SELECT content_hash FROM product_snapshot WHERE gtin = i.gtin ORDER BY id DESC LIMIT 1) AS latest_hash
      FROM shopping_list_item i
      LEFT JOIN product p ON p.gtin = i.gtin
      LEFT JOIN product_approval a ON a.gtin = i.gtin
      LEFT JOIN product_snapshot sa ON sa.id = a.snapshot_id
+     LEFT JOIN recall rc ON rc.id = (
+       SELECT g.recall_id FROM recall_gtin g JOIN recall r2 ON r2.id = g.recall_id
+       WHERE g.gtin = i.gtin ORDER BY r2.report_date DESC LIMIT 1)
      WHERE i.list_id = ?
      ORDER BY i.checked, i.sort_order, i.added_at`,
     [listId],

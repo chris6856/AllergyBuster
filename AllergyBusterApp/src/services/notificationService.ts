@@ -6,6 +6,7 @@ import notifee, {
   TriggerType,
 } from '@notifee/react-native';
 import {Platform} from 'react-native';
+import type {RecallMatch} from '../storage/recallStore';
 
 const CHANNEL_ID = 'allergybuster_reminders';
 
@@ -61,13 +62,44 @@ export async function requestNotificationPermission(): Promise<boolean> {
   );
 }
 
-export async function scheduleWeeklyReminders(): Promise<void> {
+async function notificationsAllowed(): Promise<boolean> {
   const settings = await notifee.getNotificationSettings();
-  const granted =
+  return (
     settings.authorizationStatus === AuthorizationStatus.AUTHORIZED ||
-    settings.authorizationStatus === AuthorizationStatus.PROVISIONAL;
+    settings.authorizationStatus === AuthorizationStatus.PROVISIONAL
+  );
+}
 
-  if (!granted) {
+const RECALL_CHANNEL_ID = 'allergybuster_recalls';
+
+/**
+ * Tells the user that items on their shopping lists have been recalled.
+ * Returns false (so they're retried later) if notifications are off.
+ */
+export async function notifyRecalls(matches: RecallMatch[]): Promise<boolean> {
+  if (matches.length === 0 || !(await notificationsAllowed())) {
+    return false;
+  }
+  if (Platform.OS === 'android') {
+    await notifee.createChannel({id: RECALL_CHANNEL_ID, name: 'Recall alerts', importance: AndroidImportance.HIGH});
+  }
+  const first = matches[0];
+  const title = matches.length === 1 ? `Recall: ${first.label}` : `${matches.length} items on your lists were recalled`;
+  const body =
+    matches.length === 1
+      ? `On "${first.listName}". FDA ${first.recall.classification}: ${first.recall.reason}`
+      : matches.map(m => m.label).slice(0, 4).join(', ');
+  await notifee.displayNotification({
+    id: `recall_${first.recall.id}`,
+    title,
+    body,
+    android: {channelId: RECALL_CHANNEL_ID, pressAction: {id: 'default'}},
+  });
+  return true;
+}
+
+export async function scheduleWeeklyReminders(): Promise<void> {
+  if (!(await notificationsAllowed())) {
     return;
   }
 

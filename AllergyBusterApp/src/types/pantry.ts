@@ -48,4 +48,14 @@ export interface ShoppingListItem {
   approvalStatus: ApprovalStatus | null;
   recheckNeeded: boolean;
   category: ProductCategory | null;
+  /** Latest FDA recall naming this exact barcode, if any. */
+  recall: ItemRecall | null;
+}
+
+export interface ItemRecall {
+  id: string;
+  classification: string;
+  status: string;
+  reason: string;
+  reportDate: string | null;
 }

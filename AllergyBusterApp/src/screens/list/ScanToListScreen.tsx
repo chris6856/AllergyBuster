@@ -13,6 +13,7 @@ import {useScanCount} from '../../providers/ScanCountProvider';
 import {useAllergyProfile} from '../../providers/AllergyProfileProvider';
 import {getProductByBarcode, hasIngredientData} from '../../services/productService';
 import {getSavedProduct, saveProduct} from '../../storage/pantryStore';
+import {recallsForGtin} from '../../storage/recallStore';
 import {addItem, getItems, setQuantity} from '../../storage/listStore';
 import {ProductRecord} from '../../types/product';
 import {assessForList, ListScanAssessment} from '../../utils/listScanCheck';
@@ -94,6 +95,7 @@ export function ScanToListScreen() {
           record,
           profile.allergens,
           saved ? {status: saved.approval?.status ?? null, recheckNeeded: saved.recheckNeeded} : null,
+          await recallsForGtin(record.gtin).catch(() => []),
         );
         if (assessment.verdict === 'warn') {
           setCard({kind: 'warn', record, assessment});

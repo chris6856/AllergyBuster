@@ -36,6 +36,12 @@ function ItemRow({item, onOpen}: {item: ShoppingListItem; onOpen?: () => void}) 
       <TouchableOpacity style={styles.itemBody} onPress={onOpen} disabled={!onOpen} accessibilityRole={onOpen ? 'button' : 'text'}>
         <Text style={[styles.itemLabel, item.checked && styles.itemLabelChecked]} numberOfLines={2}>{item.label}</Text>
         {item.gtin ? <ApprovalBadge status={item.approvalStatus} recheck={item.recheckNeeded} /> : null}
+        {item.recall ? (
+          <Text style={styles.recall} numberOfLines={3}>
+            ⚠ FDA recall {item.recall.id} ({item.recall.classification}, {item.recall.status}
+            {item.recall.reportDate ? ` ${item.recall.reportDate}` : ''}): {item.recall.reason}
+          </Text>
+        ) : null}
       </TouchableOpacity>
       <View style={styles.qty}>
         <TouchableOpacity onPress={() => quantity.mutate([item.id, item.quantity - 1])} style={styles.qtyButton} accessibilityLabel={`Decrease ${item.label}`}>
@@ -79,6 +85,7 @@ export function ShoppingListScreen() {
   const unchecked = items.filter(i => !i.checked);
   const checked = items.filter(i => i.checked);
   const recheckCount = unchecked.filter(i => i.recheckNeeded).length;
+  const recallCount = items.filter(i => i.recall).length;
 
   const addText = () => {
     const label = text.trim();
@@ -150,6 +157,16 @@ export function ShoppingListScreen() {
             />
           )}
         </ScrollView>
+
+        {recallCount ? (
+          <View style={[styles.banner, styles.recallBanner]} accessibilityRole="alert">
+            <Text style={styles.bannerText}>
+              {recallCount} item{recallCount === 1 ? ' on this list matches' : 's on this list match'} an FDA recall by exact
+              barcode. Check the lot or date codes on the package, and don't use it if it's affected. Search the recall
+              number at FDA.gov for details.
+            </Text>
+          </View>
+        ) : null}
 
         {recheckCount ? (
           <View style={styles.banner}>
@@ -254,6 +271,8 @@ const styles = StyleSheet.create({
   newListInput: {borderWidth: 1, borderColor: colors.primary, borderRadius: borderRadius.full, paddingVertical: spacing.xs, paddingHorizontal: spacing.md, minWidth: 140, fontSize: fontSizes.sm, backgroundColor: colors.surface},
   banner: {backgroundColor: colors.warningLight, borderRadius: borderRadius.md, padding: spacing.sm, marginBottom: spacing.sm},
   bannerText: {fontSize: fontSizes.sm, color: colors.textPrimary},
+  recallBanner: {backgroundColor: colors.dangerLight},
+  recall: {fontSize: fontSizes.xs, color: colors.danger, fontWeight: '600', marginTop: 2},
   scanToList: {borderWidth: 1, borderColor: colors.primary, borderRadius: borderRadius.lg, paddingVertical: spacing.sm, alignItems: 'center', marginBottom: spacing.sm, backgroundColor: colors.surface},
   scanToListText: {color: colors.primary, fontWeight: '700', fontSize: fontSizes.md},
   addRow: {flexDirection: 'row', marginBottom: spacing.sm},

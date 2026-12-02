@@ -28,8 +28,13 @@ export function assessForList(
   record: ProductRecord,
   profileKeys: string[],
   saved: {status: ApprovalStatus | null; recheckNeeded: boolean} | null,
+  recalls: {classification: string; status: string; reason: string}[] = [],
 ): ListScanAssessment {
   const reasons: string[] = [];
+  // An FDA recall naming this exact barcode comes first.
+  for (const r of recalls.slice(0, 1)) {
+    reasons.push(`FDA recall (${r.classification}, ${r.status}): ${r.reason}`);
+  }
   const m = matchProfile(record.allergens, profileKeys);
   if (m.declared.length) {
     reasons.push(`Contains your allergens: ${m.declared.map(profileLabel).join(', ')}`);

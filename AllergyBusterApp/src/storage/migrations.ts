@@ -117,6 +117,34 @@ export const MIGRATIONS: string[][] = [
        added_at          TEXT NOT NULL
      )`,
   ],
+
+  // 5: FDA recalls (openFDA food/drug enforcement), downloaded to the device
+  // and matched by exact barcode against shopping list items. Only recalls
+  // that name a valid barcode or NDC are stored. recall_notice records which
+  // matches the user has been notified about.
+  [
+    `CREATE TABLE recall (
+       id              TEXT PRIMARY KEY,
+       source          TEXT NOT NULL,
+       product         TEXT NOT NULL,
+       firm            TEXT NOT NULL,
+       reason          TEXT NOT NULL,
+       classification  TEXT NOT NULL,
+       status          TEXT NOT NULL,
+       report_date     TEXT
+     )`,
+    `CREATE TABLE recall_gtin (
+       gtin       TEXT NOT NULL,
+       recall_id  TEXT NOT NULL REFERENCES recall(id) ON DELETE CASCADE,
+       PRIMARY KEY (gtin, recall_id)
+     )`,
+    `CREATE TABLE recall_notice (
+       recall_id    TEXT NOT NULL,
+       gtin         TEXT NOT NULL,
+       notified_at  TEXT NOT NULL,
+       PRIMARY KEY (recall_id, gtin)
+     )`,
+  ],
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;
