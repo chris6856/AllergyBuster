@@ -118,6 +118,12 @@ export function useListActions() {
     move: useAction((id: string, direction: -1 | 1) => moveList(id, direction)),
     addFreeText: useAction((listId: string, label: string) => addItem(listId, {label})),
     addProduct: useAction((listId: string, gtin: string, label: string) => addItem(listId, {gtin, label})),
+    /** Several items at once (voice list building), in order. */
+    addMany: useAction(async (listId: string, items: {gtin?: string | null; label: string; quantity: number}[]) => {
+      for (const it of items) {
+        await addItem(listId, it);
+      }
+    }),
     check: useAction((itemId: string, checked: boolean) => setChecked(itemId, checked)),
     quantity: useAction((itemId: string, qty: number) => setQuantity(itemId, qty)),
     removeItem: useAction((itemId: string) => removeItem(itemId)),

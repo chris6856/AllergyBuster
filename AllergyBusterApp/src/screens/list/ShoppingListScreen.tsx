@@ -17,6 +17,7 @@ import {useListActions, useListItems, useSavedProducts, useShoppingLists} from '
 import {ApprovalBadge} from '../../components/ApprovalBadge';
 import {ListOptionsSheet, ListOptionsTarget} from '../../components/ListOptionsSheet';
 import {AdvisorCard} from '../../components/AdvisorCard';
+import {VoiceAddSheet} from '../../components/VoiceAddSheet';
 import {displayProductName, productListLabel} from '../../utils/productRecord';
 import {ListStackScreenProps} from '../../navigation/navigationTypes';
 
@@ -73,6 +74,7 @@ export function ShoppingListScreen() {
   const [text, setText] = useState('');
   const [newListName, setNewListName] = useState<string | null>(null);
   const [optionsFor, setOptionsFor] = useState<ListOptionsTarget | null>(null);
+  const [voiceOpen, setVoiceOpen] = useState(false);
 
   // If the selected list was deleted, fall back to the first one.
   useEffect(() => {
@@ -190,6 +192,16 @@ export function ShoppingListScreen() {
           </TouchableOpacity>
         ) : null}
 
+        {activeId ? (
+          <TouchableOpacity
+            style={styles.scanToList}
+            onPress={() => setVoiceOpen(true)}
+            accessibilityRole="button"
+            accessibilityHint="Say or type several items at once">
+            <Text style={styles.scanToListText}>🎤  Say several items</Text>
+          </TouchableOpacity>
+        ) : null}
+
         <View style={styles.addRow}>
           <TextInput
             value={text}
@@ -257,6 +269,11 @@ export function ShoppingListScreen() {
         onDuplicate={async (id, name) => setListId(await actions.duplicate.mutateAsync([id, name]))}
         onMove={(id, dir) => actions.move.mutate([id, dir])}
         onDelete={confirmDelete}
+      />
+      <VoiceAddSheet
+        listId={voiceOpen ? activeId : null}
+        listName={lists.find(l => l.id === activeId)?.name ?? 'List'}
+        onClose={() => setVoiceOpen(false)}
       />
     </KeyboardAvoidingView>
   );
