@@ -15,6 +15,7 @@ import {borderRadius, colors, fontSizes, spacing} from '../../constants/theme';
 import {ShoppingListItem} from '../../types/pantry';
 import {useListActions, useListItems, useSavedProducts, useShoppingLists} from '../../hooks/usePantry';
 import {ApprovalBadge} from '../../components/ApprovalBadge';
+import {ListOptionsSheet, ListOptionsTarget} from '../../components/ListOptionsSheet';
 import {displayProductName, productListLabel} from '../../utils/productRecord';
 import {ListStackScreenProps} from '../../navigation/navigationTypes';
 
@@ -64,6 +65,7 @@ export function ShoppingListScreen() {
   const actions = useListActions();
   const [text, setText] = useState('');
   const [newListName, setNewListName] = useState<string | null>(null);
+  const [optionsFor, setOptionsFor] = useState<ListOptionsTarget | null>(null);
 
   // If the selected list was deleted, fall back to the first one.
   useEffect(() => {
@@ -97,20 +99,10 @@ export function ShoppingListScreen() {
     setListId(id);
   };
 
-  const listMenu = (id: string, name: string) =>
-    Alert.alert(name, undefined, [
+  const confirmDelete = (id: string, name: string) =>
+    Alert.alert(`Delete "${name}"?`, 'Its items will be removed. Saved products stay in My Products.', [
       {text: 'Cancel', style: 'cancel'},
-      ...(lists.length > 1
-        ? [{
-            text: 'Delete list',
-            style: 'destructive' as const,
-            onPress: () =>
-              Alert.alert(`Delete "${name}"?`, 'Its items will be removed. Saved products stay in My Products.', [
-                {text: 'Cancel', style: 'cancel'},
-                {text: 'Delete', style: 'destructive', onPress: () => actions.remove.mutate([id])},
-              ]),
-          }]
-        : []),
+      {text: 'Delete', style: 'destructive', onPress: () => actions.remove.mutate([id])},
     ]);
 
   const finishTrip = () =>
@@ -130,7 +122,7 @@ export function ShoppingListScreen() {
             <TouchableOpacity
               key={l.id}
               onPress={() => setListId(l.id)}
-              onLongPress={() => listMenu(l.id, l.name)}
+              onLongPress={() => setOptionsFor({id: l.id, name: l.name, index: lists.indexOf(l), count: lists.length})}
               style={[styles.listChip, l.id === activeId && styles.listChipOn]}
               accessibilityRole="button"
               accessibilityState={{selected: l.id === activeId}}
@@ -228,6 +220,14 @@ export function ShoppingListScreen() {
           from your approved products.
         </Text>
       </ScrollView>
+      <ListOptionsSheet
+        target={optionsFor}
+        onClose={() => setOptionsFor(null)}
+        onRename={(id, name) => actions.rename.mutate([id, name])}
+        onDuplicate={async (id, name) => setListId(await actions.duplicate.mutateAsync([id, name]))}
+        onMove={(id, dir) => actions.move.mutate([id, dir])}
+        onDelete={confirmDelete}
+      />
     </KeyboardAvoidingView>
   );
 }

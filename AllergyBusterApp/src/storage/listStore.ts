@@ -46,6 +46,64 @@ export async function deleteList(id: string): Promise<void> {
   await db.execute('DELETE FROM shopping_list WHERE id = ?', [id]);
 }
 
+/**
+ * Copies a list and its items (all unticked) under a new name, placed right
+ * after the original. Returns the new list's id.
+ */
+export async function duplicateList(id: string, name: string): Promise<string> {
+  const trimmed = name.trim();
+  if (!trimmed) {
+    throw new Error('List name is required');
+  }
+  const db = await getDb();
+  const newListId = newId('list');
+  const now = nowIso();
+  await db.transaction(async tx => {
+    const {rows: src} = await tx.execute('SELECT sort_order FROM shopping_list WHERE id = ?', [id]);
+    if (!src[0]) {
+      throw new Error('List not found');
+    }
+    const order = Number(src[0].sort_order);
+    // Make room directly after the original.
+    await tx.execute('UPDATE shopping_list SET sort_order = sort_order + 1 WHERE sort_order > ?', [order]);
+    await tx.execute(
+      'INSERT INTO shopping_list (id, name, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+      [newListId, trimmed, order + 1, now, now],
+    );
+    const {rows: items} = await tx.execute(
+      'SELECT gtin, label, quantity, sort_order FROM shopping_list_item WHERE list_id = ? ORDER BY sort_order, added_at',
+      [id],
+    );
+    for (const it of items) {
+      await tx.execute(
+        `INSERT INTO shopping_list_item (id, list_id, gtin, label, quantity, checked, sort_order, added_at)
+         VALUES (?, ?, ?, ?, ?, 0, ?, ?)`,
+        [newId('item'), newListId, it.gtin == null ? null : String(it.gtin), String(it.label), Number(it.quantity), Number(it.sort_order), now],
+      );
+    }
+  });
+  return newListId;
+}
+
+/** Moves a list one place earlier (-1) or later (+1) in the list order. */
+export async function moveList(id: string, direction: -1 | 1): Promise<void> {
+  const db = await getDb();
+  await db.transaction(async tx => {
+    const {rows} = await tx.execute('SELECT id FROM shopping_list ORDER BY sort_order, created_at');
+    const ids = rows.map(r => String(r.id));
+    const i = ids.indexOf(id);
+    const j = i + direction;
+    if (i < 0 || j < 0 || j >= ids.length) {
+      return;
+    }
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    // Renumber all lists so the order is always 0..n-1 (also repairs ties).
+    for (let k = 0; k < ids.length; k++) {
+      await tx.execute('UPDATE shopping_list SET sort_order = ? WHERE id = ?', [k, ids[k]]);
+    }
+  });
+}
+
 export async function getLists(): Promise<ShoppingList[]> {
   const db = await getDb();
   const {rows} = await db.execute(

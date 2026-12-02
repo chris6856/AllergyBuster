@@ -13,11 +13,14 @@ import {
   addItem,
   createList,
   deleteList,
+  duplicateList,
   ensureDefaultList,
   finishTrip,
   getItems,
   getLists,
   listsContaining,
+  moveList,
+  renameList,
   setChecked,
   setQuantity,
 } from '../src/storage/listStore';
@@ -205,6 +208,44 @@ describe('listStore', () => {
     await removeProduct('0016000275263');
     const [item] = await getItems(list);
     expect(item).toMatchObject({label: 'Cheerios', gtin: null, approvalStatus: null});
+  });
+});
+
+describe('listStore: M12 rename, duplicate, reorder', () => {
+  it('renames a list', async () => {
+    const id = await ensureDefaultList();
+    await renameList(id, '  Weekly groceries ');
+    expect((await getLists())[0].name).toBe('Weekly groceries');
+    await expect(renameList(id, '   ')).rejects.toThrow(/required/);
+  });
+
+  it('duplicates a list with its items, unticked, right after the original', async () => {
+    const a = await ensureDefaultList();
+    const z = await createList('Costco');
+    const milk = await addItem(a, {label: 'Milk', quantity: 2});
+    await addItem(a, {label: 'Bread'});
+    await setChecked(milk, true);
+
+    const copy = await duplicateList(a, 'Holiday baking');
+    expect((await getLists()).map(l => l.name)).toEqual(['My Shopping List', 'Holiday baking', 'Costco']);
+    const items = await getItems(copy);
+    expect(items.map(i => [i.label, i.quantity, i.checked])).toEqual([['Milk', 2, false], ['Bread', 1, false]]);
+    // The original is unchanged.
+    expect((await getItems(a)).find(i => i.label === 'Milk')?.checked).toBe(true);
+    expect(z).toBeTruthy();
+  });
+
+  it('moves lists left and right, ignoring moves past either end', async () => {
+    const a = await ensureDefaultList();
+    const b = await createList('B');
+    const c = await createList('C');
+    await moveList(c, -1);
+    expect((await getLists()).map(l => l.id)).toEqual([a, c, b]);
+    await moveList(a, -1); // already first
+    await moveList(b, 1); // already last
+    expect((await getLists()).map(l => l.id)).toEqual([a, c, b]);
+    await moveList(a, 1);
+    expect((await getLists()).map(l => l.id)).toEqual([c, a, b]);
   });
 });
 
