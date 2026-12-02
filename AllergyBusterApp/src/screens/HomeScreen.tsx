@@ -117,6 +117,14 @@ export function HomeScreen() {
             My Preferences: additives, sugar, sodium, packaging, fragrance ›
           </Text>
         </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.prefsLink}
+          onPress={() => navigation.navigate('MyMedicines')}
+          accessibilityRole="button"
+          accessibilityLabel="My medicines"
+          accessibilityHint="Add your medicines so scanned medicines are checked for label warnings">
+          <Text style={styles.prefsLinkText}>💊 My Medicines: check labels against what you take ›</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Daily tip */}

@@ -50,6 +50,7 @@ export type RootStackParamList = {
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   AllergyProfile: undefined;
   Preferences: undefined;
+  MyMedicines: undefined;
 };
 
 // --- Typed navigation props ---

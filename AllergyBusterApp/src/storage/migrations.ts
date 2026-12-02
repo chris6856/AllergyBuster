@@ -101,6 +101,22 @@ export const MIGRATIONS: string[][] = [
      )`,
     'CREATE INDEX idx_purchase_item ON purchase_event (item_key, purchased_at)',
   ],
+
+  // 4: My Medicines (2.0 M19). Health data: on this device only. rxcui is
+  // the RxNorm concept the user confirmed (null = not recognised, so no
+  // interaction checks are possible). Ingredients and drug classes (FDA
+  // Established Pharmacologic Class) are cached for offline checks.
+  [
+    `CREATE TABLE medicine (
+       id                TEXT PRIMARY KEY,
+       entered_name      TEXT NOT NULL,
+       display_name      TEXT NOT NULL,
+       rxcui             TEXT,
+       ingredients_json  TEXT NOT NULL DEFAULT '[]',
+       classes_json      TEXT NOT NULL DEFAULT '[]',
+       added_at          TEXT NOT NULL
+     )`,
+  ],
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;
