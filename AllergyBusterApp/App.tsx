@@ -14,6 +14,7 @@ import {PreferencesProvider} from './src/providers/PreferencesProvider';
 import {notifyIngredientChanges, notifyRecalls, scheduleWeeklyReminders} from './src/services/notificationService';
 import {syncRecalls} from './src/services/recallSync';
 import {runWeeklyRecheck} from './src/services/savedRecheck';
+import {consumeSkipHomeReset} from './src/navigation/resetGuard';
 
 /**
  * Background monitoring: the daily recall check, then the weekly recheck of
@@ -59,6 +60,9 @@ export default function App() {
       } else if (nextAppState === 'active' && wasInBackground.current) {
         wasInBackground.current = false;
         runMonitoring();
+        if (consumeSkipHomeReset()) {
+          return; // e.g. back from Kroger sign-in: stay where the user was
+        }
         navigationRef.current?.resetRoot({
           index: 0,
           routes: [

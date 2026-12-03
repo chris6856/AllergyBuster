@@ -32,6 +32,7 @@
  */
 
 import {handleKroger} from './kroger';
+import {handleKrogerAccount} from './krogerAccount';
 import {handleLookup} from './lookup';
 import {handleExplain} from './explain';
 
@@ -121,6 +122,7 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
 <li><strong>Recall alerts:</strong> the app downloads the FDA's public recall list (openFDA) and checks your shopping lists on your device. Nothing about your lists is sent.</li>
 <li><strong>My Medicines:</strong> medicine names you type are sent directly to the U.S. National Library of Medicine (RxNav) to recognise them. When you have medicines saved and scan a medicine barcode, the barcode is sent directly to openFDA for the product's label, which is checked on your device. Your medicine list never leaves your phone. Medicine Check is not medical advice.</li>
 <li><strong>Stores and prices:</strong> ZIP codes you search, and a list's store ID and product barcodes, are sent through our server to Kroger for nearby stores, prices, sales, aisles and stock, without anything that identifies you. Your loyalty number stays on your phone.</li>
+<li><strong>Kroger account (optional):</strong> you sign in on Kroger's website; we never see your password. Our server keeps Kroger's cart access encrypted, linked only to a random key on your phone, until you disconnect (or 180 days unused).</li>
 <li><strong>Product searches:</strong> sent directly to Open Food Facts, and to Edamam if needed.</li>
 <li><strong>Restaurant searches:</strong> your search text and, if you use "near me", your location are sent through our server to the Google Places API. Results are cached for up to 1 hour with the location rounded to roughly 100 meters, without anything that identifies you.</li>
 <li><strong>Ask Jeeves:</strong> your questions and recent conversation messages are sent through our server to Anthropic's Claude API to generate replies. We do not store conversations.</li>
@@ -739,6 +741,12 @@ export default {
     // /lookup  (universal barcode lookup — see lookup.ts)
     if (path === '/lookup' && request.method === 'GET') {
       return handleLookup(request, env);
+    }
+
+    // /kroger/account*, /kroger/callback  (customer account — see krogerAccount.ts)
+    const accountResponse = await handleKrogerAccount(request, env);
+    if (accountResponse) {
+      return accountResponse;
     }
 
     // /kroger/*  (retailer connector — see kroger.ts)
