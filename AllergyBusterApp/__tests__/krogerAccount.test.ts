@@ -1,6 +1,13 @@
 import {Linking} from 'react-native';
 import {httpClient} from '../src/services/http';
-import {connectKroger, disconnectKroger, getDeviceKey, getKrogerAccountStatus} from '../src/services/krogerAccount';
+import {
+  connectKroger,
+  disconnectKroger,
+  getDeviceKey,
+  getKrogerAccountStatus,
+  KrogerNotConnectedError,
+  sendToKrogerCart,
+} from '../src/services/krogerAccount';
 import {consumeSkipHomeReset} from '../src/navigation/resetGuard';
 import {runMigrations} from '../src/storage/migrations';
 import {setDbForTesting} from '../src/storage/db';
@@ -53,5 +60,23 @@ describe('Kroger account connection', () => {
     await disconnectKroger();
     expect(mockPost.mock.calls[1][0]).toMatch(/\/kroger\/account\/disconnect$/);
     expect(await getDeviceKey()).toBeNull();
+  });
+});
+
+describe('send to Kroger cart', () => {
+  it('needs a connection, sends items with the device key, and maps 401 to not connected', async () => {
+    await expect(sendToKrogerCart([{upc: '0001600027526', quantity: 2}], 'PICKUP')).rejects.toBeInstanceOf(KrogerNotConnectedError);
+
+    mockPost.mockResolvedValueOnce({data: {deviceKey: KEY, authUrl: 'https://x'}});
+    await connectKroger();
+    mockPost.mockResolvedValueOnce({data: {added: 1}});
+    expect(await sendToKrogerCart([{upc: '0001600027526', quantity: 2}], 'DELIVERY')).toBe(1);
+    const [url, body, cfg] = mockPost.mock.calls[1];
+    expect(url).toMatch(/\/kroger\/cart\/add$/);
+    expect(body).toEqual({items: [{upc: '0001600027526', quantity: 2}], modality: 'DELIVERY'});
+    expect(cfg.headers).toEqual({'X-Device-Key': KEY});
+
+    mockPost.mockRejectedValueOnce({response: {status: 401}});
+    await expect(sendToKrogerCart([{upc: '0001600027526', quantity: 1}], 'PICKUP')).rejects.toBeInstanceOf(KrogerNotConnectedError);
   });
 });

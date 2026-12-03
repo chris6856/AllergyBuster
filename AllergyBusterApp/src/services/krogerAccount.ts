@@ -73,3 +73,25 @@ export async function disconnectKroger(): Promise<void> {
   }
   await setDeviceKey(null);
 }
+
+export class KrogerNotConnectedError extends Error {}
+
+/**
+ * Adds items to the shopper's Kroger cart (they check out with Kroger).
+ * Throws KrogerNotConnectedError if the account isn't (or is no longer) connected.
+ */
+export async function sendToKrogerCart(items: {upc: string; quantity: number}[], modality: 'PICKUP' | 'DELIVERY'): Promise<number> {
+  const deviceKey = await getDeviceKey();
+  if (!deviceKey) {
+    throw new KrogerNotConnectedError('not connected');
+  }
+  try {
+    const res = await httpClient.post(`${BASE}/cart/add`, {items, modality}, {headers: headers(deviceKey), timeout: 30000});
+    return Number(res.data?.added ?? 0);
+  } catch (err: any) {
+    if (err?.response?.status === 401) {
+      throw new KrogerNotConnectedError('not connected');
+    }
+    throw err;
+  }
+}

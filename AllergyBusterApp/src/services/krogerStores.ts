@@ -16,6 +16,8 @@ export interface KrogerLocation {
 }
 
 export interface StoreItemInfo {
+  /** Kroger's 13-digit product ID (UPC without check digit), used for the cart. */
+  upc?: string;
   description: string;
   size: string | null;
   /** Regular and sale price in dollars; null when the store has no price. */

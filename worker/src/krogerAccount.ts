@@ -182,12 +182,77 @@ async function handleCallback(url: URL, env: KrogerAccountEnv): Promise<Response
   return page('Kroger account connected', 'You can close this page and go back to AllergyBuster.');
 }
 
+const MAX_CART_ITEMS = 100;
+const KROGER_ID_RE = /^\d{13}$/;
+
+export interface CartItemInput {
+  upc: string;
+  quantity: number;
+}
+
+/** Validates the app's cart request. Kroger IDs are 13 digits (UPC without check digit). */
+export function parseCartBody(body: unknown): {items: CartItemInput[]; modality: 'PICKUP' | 'DELIVERY'} | null {
+  const b = (body ?? {}) as {items?: unknown; modality?: unknown};
+  const modality = b.modality === 'DELIVERY' ? 'DELIVERY' : b.modality === 'PICKUP' ? 'PICKUP' : null;
+  if (!modality || !Array.isArray(b.items) || b.items.length === 0 || b.items.length > MAX_CART_ITEMS) {
+    return null;
+  }
+  const items: CartItemInput[] = [];
+  for (const raw of b.items as {upc?: unknown; quantity?: unknown}[]) {
+    const upc = String(raw?.upc ?? '');
+    const quantity = Math.floor(Number(raw?.quantity));
+    if (!KROGER_ID_RE.test(upc) || !(quantity >= 1 && quantity <= 99)) {
+      return null;
+    }
+    items.push({upc, quantity});
+  }
+  return {items, modality};
+}
+
+/**
+ * POST /kroger/cart/add  (X-Device-Key)  {items: [{upc, quantity}], modality}
+ * Adds items to the shopper's Kroger cart (Kroger PUT /cart/add). This only
+ * fills the cart: the shopper reviews and checks out with Kroger.
+ */
+async function handleCartAdd(request: Request, env: KrogerAccountEnv): Promise<Response> {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return json({error: 'Invalid JSON body'}, 400);
+  }
+  const parsed = parseCartBody(body);
+  if (!parsed) {
+    return json({error: 'items (1–100, 13-digit Kroger UPCs, quantity 1–99) and modality PICKUP or DELIVERY are required'}, 400);
+  }
+  const token = await getUserToken(env, deviceKeyOf(request));
+  if (!token) {
+    return json({error: 'not_connected'}, 401);
+  }
+  const res = await fetch(`${base(env)}/cart/add`, {
+    method: 'PUT',
+    headers: {'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}`},
+    body: JSON.stringify({items: parsed.items.map(i => ({...i, modality: parsed.modality}))}),
+  });
+  if (res.status === 401) {
+    return json({error: 'not_connected'}, 401);
+  }
+  if (!res.ok) {
+    console.error('Kroger cart add error', res.status, await res.text());
+    return json({error: `Kroger cart request failed (${res.status})`}, 502);
+  }
+  return json({added: parsed.items.length});
+}
+
 /** Returns a Response for account paths, or null if the path isn't one. */
 export async function handleKrogerAccount(request: Request, env: KrogerAccountEnv): Promise<Response | null> {
   const url = new URL(request.url);
   const p = url.pathname;
   if (p === '/kroger/callback' && request.method === 'GET') {
     return handleCallback(url, env);
+  }
+  if (p === '/kroger/cart/add' && request.method === 'POST') {
+    return handleCartAdd(request, env);
   }
   if (p === '/kroger/account/start' && request.method === 'POST') {
     return handleStart(request, env);

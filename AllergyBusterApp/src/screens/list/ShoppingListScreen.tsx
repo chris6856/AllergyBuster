@@ -19,6 +19,7 @@ import {ListOptionsSheet, ListOptionsTarget} from '../../components/ListOptionsS
 import {AdvisorCard} from '../../components/AdvisorCard';
 import {VoiceAddSheet} from '../../components/VoiceAddSheet';
 import {ListStoreSheet} from '../../components/ListStoreSheet';
+import {SendToCartSheet} from '../../components/SendToCartSheet';
 import {useStoreActions, useStoreInfo, useStores} from '../../hooks/useStores';
 import {describeStoreInfo, StoreItemInfo} from '../../services/krogerStores';
 import {displayProductName, productListLabel} from '../../utils/productRecord';
@@ -86,6 +87,7 @@ export function ShoppingListScreen() {
   const [optionsFor, setOptionsFor] = useState<ListOptionsTarget | null>(null);
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [storeSheet, setStoreSheet] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const rootNav = useNavigation<RootNavigationProp>();
   const {data: stores = []} = useStores();
   const storeActions = useStoreActions();
@@ -235,6 +237,16 @@ export function ShoppingListScreen() {
           </TouchableOpacity>
         ) : null}
 
+        {store && store.retailer === 'kroger' && unchecked.some(i => i.gtin) ? (
+          <TouchableOpacity
+            style={styles.scanToList}
+            onPress={() => setCartOpen(true)}
+            accessibilityRole="button"
+            accessibilityHint="Review and add this list's products to your Kroger cart">
+            <Text style={styles.scanToListText}>🛒  Send to Kroger cart</Text>
+          </TouchableOpacity>
+        ) : null}
+
         <View style={styles.addRow}>
           <TextInput
             value={text}
@@ -303,6 +315,20 @@ export function ShoppingListScreen() {
         onMove={(id, dir) => actions.move.mutate([id, dir])}
         onDelete={confirmDelete}
       />
+      {store && activeList ? (
+        <SendToCartSheet
+          visible={cartOpen}
+          storeName={store.name}
+          fulfilment={activeList.fulfilment}
+          items={items}
+          info={storeInfo}
+          onNeedConnect={() => {
+            setCartOpen(false);
+            rootNav.navigate('MyStores');
+          }}
+          onClose={() => setCartOpen(false)}
+        />
+      ) : null}
       <ListStoreSheet
         list={storeSheet ? activeList : null}
         stores={stores}
