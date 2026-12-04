@@ -6,6 +6,7 @@
 
 **Status as of 2026-11-15:** v1.1.10 (build 37). Planning only, no 2.0 code yet.
 
+> **Done 2026-12-04:** "At a glance" bar on every product (red = user's allergen / recall / hazard list / medicine or label warning; amber = any additives, NOVA 4, over limits, may contain user's allergen, other cautions; green; grey = no ingredient list; "based on your settings, not a safety rating") and "Simpler alternatives" for amber/red foods (Search-a-licious category search, what-it-is categories before form categories, shortlist by text-detected additives/NOVA, then full records re-fetched so allergens incl. may-contain are verified; user's approved products first; opening one doesn't use a free scan). Found: OFF /cgi/search.pl now often returns an "account required" page to anonymous apps; product text search now falls back to Search-a-licious before Edamam.
 > **Done 2026-12-04:** additive improvements (plain-language notes for ~50 common additives, most-specific code only, additives found by name / E-number / U.S. wording such as Red 40 in ingredient text; checked on 138 real U.S. products, 3 false matches fixed). Rebuild Android AAB and the Codemagic iOS build before uploading.
 
 ---

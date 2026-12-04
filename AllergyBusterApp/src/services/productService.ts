@@ -43,7 +43,7 @@ export async function getProductByBarcodeDirect(barcode: string): Promise<Produc
       return offResult;
     }
   } catch {
-    // OFF failed — fall through to Edamam
+    // OFF failed — try Edamam
   }
 
   let edamamResult: ProductRecord | null = null;
@@ -62,7 +62,8 @@ export async function getProductByBarcodeDirect(barcode: string): Promise<Produc
 
 /**
  * Search for products by name, brand, or ingredient.
- * Tries Open Food Facts first; falls back to Edamam if 0 results or on error.
+ * Tries Open Food Facts first, then its Search-a-licious API, then Edamam
+ * (each on 0 results or error).
  * Returns empty array if neither source returns results.
  */
 export async function searchProducts(query: string): Promise<ProductRecord[]> {
@@ -72,7 +73,18 @@ export async function searchProducts(query: string): Promise<ProductRecord[]> {
       return offResults;
     }
   } catch {
-    // OFF failed — fall through to Edamam
+    // OFF failed — try Search-a-licious, then Edamam
+  }
+  try {
+    // The classic OFF search often returns an "account required" page now.
+    // Search-a-licious has no allergen tags (allergens come from the text),
+    // the same limitation as the Edamam fallback.
+    const salResults = await openFoodFacts.searchalicious(query, 20);
+    if (salResults.length > 0) {
+      return salResults;
+    }
+  } catch {
+    // fall through to Edamam
   }
 
   try {

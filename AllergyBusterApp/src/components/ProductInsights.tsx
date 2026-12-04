@@ -17,6 +17,11 @@ import {displayProductName} from '../utils/productRecord';
 import {InsightSectionCard} from './InsightSectionCard';
 import {AllergenList} from './AllergenList';
 import {DecisionBar} from './DecisionBar';
+import {GlanceBar} from './GlanceBar';
+import {AlternativesCard} from './AlternativesCard';
+import {computeGlance} from '../analysis/glance';
+import {useQuery} from '@tanstack/react-query';
+import {recallsForGtin} from '../storage/recallStore';
 
 const CATEGORY_LABELS: Record<ProductCategory, string> = {
   food: 'Food & beverage',
@@ -70,6 +75,15 @@ export function ProductInsights({record, refreshSaved = false}: {record: Product
     return {sections: [first, med, ...rest]};
   }, [record, profile.allergens, preferences, drugLabel, medicines]);
 
+  // FDA recalls naming this exact barcode (downloaded daily; on the device).
+  const {data: recalls = []} = useQuery({
+    queryKey: ['lists', 'recallsFor', record.gtin],
+    queryFn: () => recallsForGtin(record.gtin!),
+    enabled: !!record.gtin,
+  });
+  const glance = useMemo(() => computeGlance(record, analysis.sections, {recalls}), [record, analysis, recalls]);
+  const showAlternatives = record.category === 'food' && hasData && (glance.level === 'red' || glance.level === 'amber');
+
   return (
     <View>
       <ProductHeader name={displayProductName(record.name, record.brand)} brand={record.brand} imageUrl={record.imageUrl} source={record.source} />
@@ -77,6 +91,8 @@ export function ProductInsights({record, refreshSaved = false}: {record: Product
         <Text style={styles.category}>{CATEGORY_LABELS[record.category]}</Text>
         {record.category === 'household' ? <Text style={styles.beta}>Beta</Text> : null}
       </View>
+
+      <GlanceBar glance={glance} />
 
       {record.ingredientsSource === 'label_photo' ? (
         <View style={styles.photoNote}>
@@ -130,6 +146,8 @@ export function ProductInsights({record, refreshSaved = false}: {record: Product
           ) : null}
         </TouchableOpacity>
       ) : null}
+
+      {showAlternatives ? <AlternativesCard record={record} profileKeys={profile.allergens} /> : null}
 
       <DecisionBar record={record} />
 
