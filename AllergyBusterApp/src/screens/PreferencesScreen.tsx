@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View} from 'react-native';
+import {Linking, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {borderRadius, colors, fontSizes, spacing} from '../constants/theme';
 import {usePreferences} from '../providers/PreferencesProvider';
@@ -7,6 +7,8 @@ import {useAllergyProfile} from '../providers/AllergyProfileProvider';
 import {profileLabel} from '../utils/allergenMatching';
 import {RootNavigationProp} from '../navigation/navigationTypes';
 import {useAdvisorActions, useAdvisorSettings} from '../hooks/useAdvisor';
+import {usePurchase} from '../providers/PurchaseProvider';
+import {manageSubscriptionsUrl} from '../constants/purchases';
 
 // Presets as % of FDA Daily Value per serving (5% DV = low, 20% DV = high).
 const SUGAR_PRESETS_G = [5, 10, 15, 25];           // 10%, 20%, 30%, 50% of 50 g
@@ -68,6 +70,27 @@ function AdvisorRow() {
       />
       </View>
     </ToggleRow>
+  );
+}
+
+/** Premium status (2.0 M11) with the store's manage/cancel page. */
+function PremiumRow() {
+  const {hasLifetime, subscriptionActive} = usePurchase();
+  const status = hasLifetime
+    ? 'Lifetime access (bought as AllergyBuster). Thank you!'
+    : subscriptionActive
+      ? 'Subscription active.'
+      : 'Free version: 5 scans included.';
+  return (
+    <View style={styles.card}>
+      <Text style={styles.rowTitle}>Premium</Text>
+      <Text style={styles.rowDescription}>{status}</Text>
+      {subscriptionActive ? (
+        <Text style={[styles.link, styles.premiumLink]} accessibilityRole="link" onPress={() => Linking.openURL(manageSubscriptionsUrl()).catch(() => {})}>
+          Manage or cancel subscription ›
+        </Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -189,6 +212,8 @@ export function PreferencesScreen() {
 
       <AdvisorRow />
 
+      <PremiumRow />
+
       <Text style={styles.note}>Saved on this device only.</Text>
     </ScrollView>
   );
@@ -227,6 +252,7 @@ const styles = StyleSheet.create({
   chipText: {fontSize: fontSizes.sm, color: colors.textPrimary, fontWeight: '600'},
   chipTextOn: {color: colors.white},
   hint: {fontSize: fontSizes.xs, color: colors.textSecondary, fontStyle: 'italic', marginTop: spacing.xs},
+  premiumLink: {marginTop: spacing.sm, fontSize: fontSizes.sm},
   input: {
     borderWidth: 1,
     borderColor: colors.border,
