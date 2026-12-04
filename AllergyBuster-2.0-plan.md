@@ -6,6 +6,13 @@
 
 **Status as of 2026-11-15:** v1.1.10 (build 37). Planning only, no 2.0 code yet.
 
+> **DO FIRST next session, before the 2.0 upload to App Store Connect and Play Console (owner, 2026-12-03): additive improvements.**
+> Found with shredded cheese (Sargento 0046100400517: "powdered cellulose (to prevent caking)").
+> 1. **"What it is" notes** for additives shoppers ask about, in plain words. Example: E460ii powdered cellulose = plant fiber, usually from wood pulp, added so shredded cheese and grated foods don't clump. Also natamycin, carrageenan and similar. Today the card only says "Used as: carrier, emulsifier, humectant, stabilizer, thickener".
+> 2. **No duplicates:** OFF tags both the parent and child code (en:e460 + en:e460ii); show only the most specific.
+> 3. **Find additives by name in the ingredient text** (label photos and Kroger-only records have no additive codes): match additive names from additives.json, longest first, so "cellulose gum" (E466) isn't read as cellulose (E460).
+> Then rebuild: Android AAB (versionCode 43, or 44 if 43 was uploaded) and the Codemagic iOS build on release/2.0.
+
 ---
 
 ## 0. Where the current codebase stands (gap analysis)
