@@ -48,7 +48,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
           <Text style={styles.icon}>⚠️</Text>
           <Text style={styles.title}>Something went wrong</Text>
           <Text style={styles.body}>
-            AllergyBuster ran into an unexpected error. Please try again. If the
+            YourHealthIQ ran into an unexpected error. Please try again. If the
             problem persists, restart the app.
           </Text>
 

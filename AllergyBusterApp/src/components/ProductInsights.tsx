@@ -135,7 +135,7 @@ export function ProductInsights({record, refreshSaved = false}: {record: Product
 
       <Text style={styles.footer}>
         Information from {SOURCE_LABELS[record.source]}, a community or third-party database that
-        can be incomplete or out of date. AllergyBuster explains the available evidence; it
+        can be incomplete or out of date. YourHealthIQ explains the available evidence; it
         doesn't certify products as safe. Always read the package label.
       </Text>
     </View>

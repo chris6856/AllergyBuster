@@ -15,7 +15,7 @@ const REMINDERS = [
   {
     id: 'reminder_wednesday',
     title: 'Health & Beauty Reminder 💊',
-    body: "Need any health or beauty items? AllergyBuster detects allergens in those too — scan before you buy.",
+    body: "Need any health or beauty items? YourHealthIQ detects allergens in those too — scan before you buy.",
     dayOfWeek: 3,
     hour: 10,
     minute: 0,
@@ -23,7 +23,7 @@ const REMINDERS = [
   {
     id: 'reminder_friday',
     title: 'Going out tonight? 🍽️',
-    body: "AllergyBuster searches restaurants and displays allergen-safe menu items. Stay safe wherever you eat.",
+    body: "YourHealthIQ searches restaurants and displays allergen-safe menu items. Stay safe wherever you eat.",
     dayOfWeek: 5,
     hour: 16,
     minute: 0,
@@ -31,7 +31,7 @@ const REMINDERS = [
   {
     id: 'reminder_saturday',
     title: 'Grocery shopping this weekend? 🛒',
-    body: "Remember — AllergyBuster is always with you to scan barcodes and read ingredient labels in the aisle.",
+    body: "Remember — YourHealthIQ is always with you to scan barcodes and read ingredient labels in the aisle.",
     dayOfWeek: 6,
     hour: 9,
     minute: 0,

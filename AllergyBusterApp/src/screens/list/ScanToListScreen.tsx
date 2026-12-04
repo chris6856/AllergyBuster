@@ -159,7 +159,7 @@ export function ScanToListScreen() {
     return (
       <View style={styles.centered}>
         <Text style={styles.permissionTitle}>Camera access needed</Text>
-        <Text style={styles.permissionBody}>AllergyBuster needs the camera to scan products onto your list.</Text>
+        <Text style={styles.permissionBody}>YourHealthIQ needs the camera to scan products onto your list.</Text>
         <TouchableOpacity
           style={styles.button}
           onPress={status === 'denied' ? requestPermission : openSettings}

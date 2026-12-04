@@ -56,7 +56,7 @@ export function AllergyProfileScreen() {
         })}
 
         <Text style={styles.note}>
-          Your selections are stored only on this device. AllergyBuster can miss
+          Your selections are stored only on this device. YourHealthIQ can miss
           ingredients or have incomplete data. Always read the package label.
         </Text>
       </ScrollView>

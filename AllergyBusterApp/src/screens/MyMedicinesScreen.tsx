@@ -66,7 +66,7 @@ export function MyMedicinesScreen() {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.intro}>
           Add the medicines you take. When you scan a medicine or photograph a Drug Facts label,
-          AllergyBuster checks its label for warnings about your medicines.
+          YourHealthIQ checks its label for warnings about your medicines.
         </Text>
         <View style={styles.disclaimer}>
           <Text style={styles.disclaimerText}>

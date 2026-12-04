@@ -79,7 +79,7 @@ export function HomeScreen() {
 
       {/* Hero header */}
       <View style={styles.hero}>
-        <Text style={styles.appName}>AllergyBuster</Text>
+        <Text style={styles.appName}>YourHealthIQ</Text>
         <Text style={styles.date}>{today}</Text>
         <Text style={styles.tagline}>
           Know what's in your food — before you eat it.
@@ -94,7 +94,7 @@ export function HomeScreen() {
           activeOpacity={0.75}
           accessibilityRole="button"
           accessibilityLabel={hasProfile ? 'Edit my allergies' : 'Set up my allergies'}
-          accessibilityHint="Choose which allergens AllergyBuster alerts you about">
+          accessibilityHint="Choose which allergens YourHealthIQ alerts you about">
           <View style={styles.actionBody}>
             <Text style={styles.actionLabel}>
               {hasProfile ? 'My Allergies' : 'Set Up My Allergies'}
@@ -112,7 +112,7 @@ export function HomeScreen() {
           onPress={() => navigation.navigate('Preferences')}
           accessibilityRole="button"
           accessibilityLabel="My preferences"
-          accessibilityHint="Choose what AllergyBuster highlights: additives, sugar, sodium, packaging, fragrance">
+          accessibilityHint="Choose what YourHealthIQ highlights: additives, sugar, sodium, packaging, fragrance">
           <Text style={styles.prefsLinkText}>
             My Preferences: additives, sugar, sodium, packaging, fragrance ›
           </Text>
@@ -169,7 +169,7 @@ export function HomeScreen() {
         style={styles.disclaimer}
         accessibilityRole="text"
         accessibilityLabel="Medical disclaimer">
-        AllergyBuster provides general information only and is not a substitute
+        YourHealthIQ provides general information only and is not a substitute
         for medical advice. Always verify allergen information on product
         packaging and consult a healthcare professional regarding your specific
         dietary needs.

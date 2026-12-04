@@ -55,7 +55,7 @@ export function DisclaimerScreen() {
     <View style={styles.container}>
       {/* Green top section */}
       <View style={styles.top}>
-        <Text style={styles.appName}>AllergyBuster</Text>
+        <Text style={styles.appName}>YourHealthIQ</Text>
         <Text style={styles.tagline}>What can we look up for you today?</Text>
       </View>
 
@@ -64,17 +64,17 @@ export function DisclaimerScreen() {
         source={splashHero}
         style={styles.hero}
         resizeMode="contain"
-        accessibilityLabel="AllergyBuster superhero mascot"
+        accessibilityLabel="YourHealthIQ superhero mascot"
       />
 
       {/* Welcome message + disclaimer */}
       <View style={styles.bottom}>
         <Text style={styles.welcome}>
-          Welcome to AllergyBuster — here to help keep you safe.
+          Welcome to YourHealthIQ — here to help keep you safe.
         </Text>
 
         <Text style={styles.disclaimer}>
-          AllergyBuster provides general information about allergens and
+          YourHealthIQ provides general information about allergens and
           ingredients in foods, personal care and household products. It is
           not medical advice and does not certify any product as safe. Always
           verify on the package label or with restaurant staff, and consult

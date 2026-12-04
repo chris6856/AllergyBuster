@@ -44,7 +44,7 @@ export function KrogerAccountCard() {
           <Text style={styles.hint}>You can send your lists to your Kroger cart for pickup or delivery.</Text>
           <TouchableOpacity
             onPress={() =>
-              Alert.alert('Disconnect Kroger account?', 'AllergyBuster will no longer be able to add items to your Kroger cart.', [
+              Alert.alert('Disconnect Kroger account?', 'YourHealthIQ will no longer be able to add items to your Kroger cart.', [
                 {text: 'Cancel', style: 'cancel'},
                 {text: 'Disconnect', style: 'destructive', onPress: () => disconnect.mutate()},
               ])
@@ -57,7 +57,7 @@ export function KrogerAccountCard() {
       ) : (
         <>
           <Text style={styles.hint}>
-            Connect to send a shopping list to your Kroger cart. You sign in on Kroger's own page; AllergyBuster never sees your password.
+            Connect to send a shopping list to your Kroger cart. You sign in on Kroger's own page; YourHealthIQ never sees your password.
             Store prices work without connecting.
           </Text>
           <TouchableOpacity style={styles.primary} onPress={() => connect.mutate()} disabled={connect.isPending} accessibilityRole="button">

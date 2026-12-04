@@ -25,13 +25,13 @@ export function RatingPromptModal() {
           <Text style={styles.stars}>⭐️⭐️⭐️⭐️⭐️</Text>
           <Text style={styles.title}>Glad we could help!</Text>
           <Text style={styles.body}>
-            Every review helps another family discover AllergyBuster. Would you mind leaving us a quick rating?
+            Every review helps another family discover YourHealthIQ. Would you mind leaving us a quick rating?
           </Text>
           <TouchableOpacity
             style={styles.primaryButton}
             onPress={handleRate}
             accessibilityRole="button"
-            accessibilityLabel="Rate AllergyBuster">
+            accessibilityLabel="Rate YourHealthIQ">
             <Text style={styles.primaryButtonText}>Rate Us</Text>
           </TouchableOpacity>
           <TouchableOpacity

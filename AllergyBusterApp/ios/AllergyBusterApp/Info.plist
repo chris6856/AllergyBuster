@@ -9,7 +9,7 @@
 	<key>CFBundleIconName</key>
 	<string>AppIcon</string>
 	<key>CFBundleDisplayName</key>
-	<string>AllergyBusterApp</string>
+	<string>YourHealthIQ</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -37,11 +37,11 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>AllergyBuster uses the camera to scan product barcodes and photograph ingredient labels to identify allergens.</string>
+	<string>YourHealthIQ uses the camera to scan product barcodes and photograph ingredient labels to check them for allergens and ingredients you want to know about.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>AllergyBuster uses your location to find nearby restaurants and check their menus for allergens.</string>
+	<string>YourHealthIQ uses your location to find nearby restaurants and check their menus for allergens.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>AllergyBuster uses your location to find nearby restaurants and check their menus for allergens.</string>
+	<string>YourHealthIQ uses your location to find nearby restaurants and check their menus for allergens.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>

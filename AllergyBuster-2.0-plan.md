@@ -204,6 +204,12 @@ Allergen matches from the user's profile stay a separate, always-first section, 
 - Suggested order: M12 → M14 → M16 (starts collecting purchase history early) → M17 → M15 + M13 + M18 (with the retailer integrations).
 - Privacy principle: lists, purchase history and voice audio stay on the device. Only a transcript is sent if Claude parsing is used, and that is disclosed.
 
+### Rebrand to YourHealthIQ (decided 2026-12-03)
+- Name **YourHealthIQ**, domain **yourhealthiq.health**. In place: same bundle ID com.allergybusterapp, store listings, IAP SKUs, Worker URL.
+- [x] App (2026-12-03): home-screen name (iOS CFBundleDisplayName, Android app_name, app.json displayName), permission prompts, all user-visible text, OFF User-Agent, `src/constants/brand.ts` (APP_NAME, WEBSITE_URL). Module name `AllergyBusterApp` and code identifiers unchanged (renaming them would break native registration).
+- [ ] Launch checklist (do at 2.0 release, not before; Worker deploys before then reach 1.3 users): Worker Jeeves system prompt + daily-tip wording + /privacy page brand and links; website on yourhealthiq.health (new site, privacy/terms URLs in App Store Connect and Play Console); store listing name/subtitle/screenshots; support email (keep info@allergybusted.com until a yourhealthiq.health mailbox exists); app icon and splash/mascot artwork (owner); redirect allergybusted.com → yourhealthiq.health.
+- [ ] Owner questions: are the Home screen testimonials real user quotes (several name AllergyBuster; left unchanged)? "Jeeves"/"Ask Jeeves" resembles the Ask Jeeves (Ask.com) trademark: rename the assistant (e.g. after the Shopping Advisor name) before launch?
+
 ### Phase 2 — Kroger
 - [x] 2.1 Kroger Developer Portal registration, **Production** credentials (secrets on the Worker). Redirect URI: `https://allergybuster-tips.allergybuster-tips.workers.dev/kroger/callback`
 - [~] 2.2 Worker (`worker/src/kroger.ts`): /kroger/prices deployed 2026-12-03 (version 933d8a95, split privacy); account endpoints deployed d2e97ee4. **done and deployed (tested against Production 2026-11-15)**: app token (cached in KV), `GET /kroger/locations` (filters internal spoke/warehouse nodes), `GET /kroger/products` by UPC (scanned UPC-A / EAN-13 / UPC-E all match; Kroger IDs = 13-digit UPC without check digit) or term, with store price/promo/stock/aisle. **Remaining:** auth-code + PKCE flow, `/kroger/callback`, refresh-token storage, `/kroger/cart/add`

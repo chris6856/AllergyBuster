@@ -42,7 +42,7 @@ const SLIDES: Slide[] = [
     key: 'welcome',
     icon: '🛡️',
     title: 'Keep your family safe from allergens',
-    body: 'AllergyBuster instantly identifies allergens in the foods you buy, labels you photograph, and restaurants you visit — before you take a bite.',
+    body: 'YourHealthIQ instantly identifies allergens in the foods you buy, labels you photograph, and restaurants you visit — before you take a bite.',
   },
   {
     key: 'barcode',
@@ -62,7 +62,7 @@ const SLIDES: Slide[] = [
     key: 'everywhere',
     icon: '🌍',
     title: 'Use it everywhere you shop',
-    body: 'Make AllergyBuster your first stop every time you buy food, health, or beauty products.',
+    body: 'Make YourHealthIQ your first stop every time you buy food, health, or beauty products.',
     contexts: ['🛒  Grocery shopping', '💊  Health & pharmacy', '💄  Beauty & personal care', '🍔  Restaurants & dining'],
   },
 ];
@@ -93,8 +93,8 @@ const NEW_SLIDES: Slide[] = [
     key: 'matters',
     icon: '🎯',
     title: 'What matters to you?',
-    body: 'Choose your allergens and what AllergyBuster should highlight: additives, added sugar, sodium, packaging, fragrance.',
-    note: "AllergyBuster explains available information from public databases and your label photos. It can be incomplete or out of date, isn't medical advice, and doesn't certify any product as safe. Your approvals are your own choices. Always read the package label and consult your doctor or allergist.",
+    body: 'Choose your allergens and what YourHealthIQ should highlight: additives, added sugar, sodium, packaging, fragrance.',
+    note: "YourHealthIQ explains available information from public databases and your label photos. It can be incomplete or out of date, isn't medical advice, and doesn't certify any product as safe. Your approvals are your own choices. Always read the package label and consult your doctor or allergist.",
   },
 ];
 

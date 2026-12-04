@@ -87,7 +87,7 @@ export function PhotoCaptureScreen({route}: Props) {
         <Text style={styles.icon}>📷</Text>
         <Text style={styles.title}>Camera Access Needed</Text>
         <Text style={styles.body}>
-          AllergyBuster needs camera access to photograph product labels.
+          YourHealthIQ needs camera access to photograph product labels.
         </Text>
         <TouchableOpacity style={styles.button} onPress={requestPermission} accessibilityRole="button">
           <Text style={styles.buttonText}>Continue</Text>

@@ -27,4 +27,4 @@ export const LOOKUP_URL = 'https://allergybuster-tips.allergybuster-tips.workers
 // Plain-language rewrite of one Product Insights finding (2.0 M10)
 export const EXPLAIN_URL = 'https://allergybuster-tips.allergybuster-tips.workers.dev/explain';
 
-export const APP_USER_AGENT = `AllergyBuster/1.0 (${Platform.OS})`;
+export const APP_USER_AGENT = `YourHealthIQ/2.0 (${Platform.OS})`;

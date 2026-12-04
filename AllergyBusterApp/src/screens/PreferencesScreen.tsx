@@ -113,7 +113,7 @@ export function PreferencesScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.intro}>
-        Choose what AllergyBuster highlights when it analyzes a product. These
+        Choose what YourHealthIQ highlights when it analyzes a product. These
         settings personalize explanations. They aren't medical advice or a
         safety rating.
       </Text>

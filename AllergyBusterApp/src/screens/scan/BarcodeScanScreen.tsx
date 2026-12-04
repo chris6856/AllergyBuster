@@ -81,7 +81,7 @@ export function BarcodeScanScreen(_props: Props) {
         <Text style={styles.permissionIcon}>📷</Text>
         <Text style={styles.permissionTitle}>Camera Access Needed</Text>
         <Text style={styles.permissionBody}>
-          AllergyBuster needs camera access to scan product barcodes.
+          YourHealthIQ needs camera access to scan product barcodes.
         </Text>
         <TouchableOpacity
           style={styles.permissionButton}
