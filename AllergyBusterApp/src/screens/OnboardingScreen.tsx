@@ -35,7 +35,7 @@ interface Slide {
 }
 
 /** Bump when "What's new" slides change; returning users see them once. */
-export const ONBOARDING_VERSION = '2';
+export const ONBOARDING_VERSION = '3';
 
 const SLIDES: Slide[] = [
   {
@@ -67,8 +67,42 @@ const SLIDES: Slide[] = [
   },
 ];
 
-// New in 1.3. Shown after SLIDES for new users, and on their own (once) to
-// existing users.
+// New in 2.0 (YourHealthIQ). Shown to new users after the 1.3 slides, and on
+// their own (once, followed by the "What matters" slide) to existing users.
+const V20_SLIDES: Slide[] = [
+  {
+    key: 'rename',
+    icon: '💡',
+    title: 'AllergyBuster is now YourHealthIQ',
+    body: 'Same app, same saved products and lists, more ways to know what you buy: allergens, hazards, medicines, recalls and stores.',
+  },
+  {
+    key: 'recalls',
+    icon: '🔔',
+    title: 'Recall alerts for your lists',
+    body: "We check FDA recalls every day and tell you if something on your shopping lists is recalled. Saved products are rechecked weekly for ingredient changes.",
+  },
+  {
+    key: 'stores',
+    icon: '🏬',
+    title: 'Your store, your prices',
+    body: 'Pick your Kroger store to see prices, sales and aisles on your lists, then send a list to your Kroger cart for pickup or delivery.',
+  },
+  {
+    key: 'medicines',
+    icon: '💊',
+    title: 'Medicine Check',
+    body: "Add your medicines and we'll point out warnings on a product's FDA label that relate to them. Always ask your pharmacist.",
+  },
+  {
+    key: 'advisor',
+    icon: '🧺',
+    title: 'Your Shopping Advisor',
+    body: 'It learns how often you buy things and suggests what to add. Or just say several items at once with your keyboard microphone.',
+  },
+];
+
+// New in 1.3. Shown after SLIDES for new users.
 const NEW_SLIDES: Slide[] = [
   {
     key: 'save',
@@ -102,7 +136,8 @@ export function OnboardingScreen() {
   const navigation = useNavigation<RootNavigationProp>();
   const {params} = useRoute<RootStackScreenProps<'Onboarding'>['route']>();
   const whatsNew = params?.whatsNew === true;
-  const SLIDES_SHOWN = whatsNew ? NEW_SLIDES : [...SLIDES, ...NEW_SLIDES];
+  const matters = NEW_SLIDES[NEW_SLIDES.length - 1];
+  const SLIDES_SHOWN = whatsNew ? [...V20_SLIDES, matters] : [...SLIDES, ...NEW_SLIDES.slice(0, -1), ...V20_SLIDES.slice(1), matters];
   const [activeIndex, setActiveIndex] = useState(0);
   const listRef = useRef<FlatList>(null);
   const scrollX = useRef(new Animated.Value(0)).current;
