@@ -210,6 +210,13 @@ export function PreferencesScreen() {
         onChange={v => save({fragrance: v})}
       />
 
+      <ToggleRow
+        title="GMO / bioengineered"
+        description="Show non-GMO and organic claims, bioengineered disclosures, and ingredients from commonly genetically modified crops (food)."
+        value={p.gmo}
+        onChange={v => save({gmo: v})}
+      />
+
       <AdvisorRow />
 
       <PremiumRow />

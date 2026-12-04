@@ -14,6 +14,8 @@ export interface Preferences {
   packaging: boolean;
   /** Highlight fragrance disclosures in personal care and household products. */
   fragrance: boolean;
+  /** Show GMO / bioengineered label claims, disclosures and GM-crop ingredients (food). */
+  gmo: boolean;
 }
 
 // Defaults follow the 2.0 concept: additives + packaging on; sugar, sodium,
@@ -26,4 +28,5 @@ export const DEFAULT_PREFERENCES: Preferences = {
   sodium: {enabled: false, limitPerServingMg: 460},
   packaging: true,
   fragrance: false,
+  gmo: true,
 };

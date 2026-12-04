@@ -41,7 +41,7 @@ export interface Finding {
   source?: SourceRef;
 }
 
-export type SectionId = 'allergy' | 'medicines' | 'hazards' | 'additives' | 'nutrition' | 'packaging' | 'fragrance' | 'warnings';
+export type SectionId = 'allergy' | 'medicines' | 'hazards' | 'additives' | 'nutrition' | 'packaging' | 'fragrance' | 'gmo' | 'warnings';
 
 export interface InsightSection {
   id: SectionId;

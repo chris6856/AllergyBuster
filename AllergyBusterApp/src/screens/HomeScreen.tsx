@@ -112,9 +112,9 @@ export function HomeScreen() {
           onPress={() => navigation.navigate('Preferences')}
           accessibilityRole="button"
           accessibilityLabel="My preferences"
-          accessibilityHint="Choose what YourHealthIQ highlights: additives, sugar, sodium, packaging, fragrance">
+          accessibilityHint="Choose what YourHealthIQ highlights: additives, sugar, sodium, packaging, fragrance, GMO">
           <Text style={styles.prefsLinkText}>
-            My Preferences: additives, sugar, sodium, packaging, fragrance ›
+            My Preferences: additives, sugar, sodium, packaging, fragrance, GMO ›
           </Text>
         </TouchableOpacity>
         <TouchableOpacity

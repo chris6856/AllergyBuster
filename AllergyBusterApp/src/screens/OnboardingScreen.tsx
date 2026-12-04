@@ -127,7 +127,7 @@ const NEW_SLIDES: Slide[] = [
     key: 'matters',
     icon: '🎯',
     title: 'What matters to you?',
-    body: 'Choose your allergens and what YourHealthIQ should highlight: additives, added sugar, sodium, packaging, fragrance.',
+    body: 'Choose your allergens and what YourHealthIQ should highlight: additives, added sugar, sodium, packaging, fragrance, GMO.',
     note: "YourHealthIQ explains available information from public databases and your label photos. It can be incomplete or out of date, isn't medical advice, and doesn't certify any product as safe. Your approvals are your own choices. Always read the package label and consult your doctor or allergist.",
   },
 ];

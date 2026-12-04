@@ -3,6 +3,7 @@ import {Preferences} from '../types/preferences';
 import {analyzeAdditives} from './additives';
 import {analyzeAllergy} from './allergy';
 import {analyzeFragrance} from './fragrance';
+import {analyzeGmo} from './gmo';
 import {analyzeHazards} from './hazards';
 import {analyzeNutrition} from './nutrition';
 import {analyzePackaging} from './packaging';
@@ -33,6 +34,9 @@ export function analyzeProduct(
         sections.push(analyzeAdditives(p));
       }
       sections.push(analyzeNutrition(p, prefs));
+      if (prefs.gmo) {
+        sections.push(analyzeGmo(p));
+      }
       if (prefs.packaging) {
         sections.push(analyzePackaging(p));
       }
