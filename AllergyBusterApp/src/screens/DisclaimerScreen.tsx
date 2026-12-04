@@ -12,7 +12,7 @@ import {spacing} from '../constants/theme';
 import {RootNavigationProp} from '../navigation/navigationTypes';
 import {ONBOARDING_VERSION} from './OnboardingScreen';
 
-const splashHero = require('../assets/splash-hero.png');
+const logoHero = require('../assets/logo-hero.png');
 
 export function DisclaimerScreen() {
   const navigation = useNavigation<RootNavigationProp>();
@@ -61,10 +61,10 @@ export function DisclaimerScreen() {
 
       {/* Hero image */}
       <ImageBackground
-        source={splashHero}
+        source={logoHero}
         style={styles.hero}
         resizeMode="contain"
-        accessibilityLabel="YourHealthIQ superhero mascot"
+        accessibilityLabel="YourHealthIQ logo"
       />
 
       {/* Welcome message + disclaimer */}
