@@ -38,6 +38,16 @@ target 'AllergyBusterApp' do
       # :ccache_enabled => true
     )
     installer.pods_project.targets.each do |target|
+      # Xcode 27 rejects deployment targets below iOS 15.0. Some pods (and
+      # their privacy/resource bundle targets: GoogleDataTransport, nanopb,
+      # PromisesObjC, GTMSessionFetcher, RNCAsyncStorage, RNPermissions…)
+      # still declare iOS 9–13.4. Raise them to this Podfile's platform.
+      target.build_configurations.each do |config|
+        current = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if current.nil? || Gem::Version.new(current) < Gem::Version.new('16.0')
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+        end
+      end
       if target.name == 'openiap'
         target.build_configurations.each do |config|
           # openiap (react-native-iap) Swift sources are not Swift 6 compatible;
