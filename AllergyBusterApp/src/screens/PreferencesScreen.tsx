@@ -134,7 +134,13 @@ export function PreferencesScreen() {
   const save = (patch: Parameters<typeof update>[0]) => update(patch).catch(() => {});
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      // Keep the advisor name field above the keyboard (it is at the bottom).
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive">
       <Text style={styles.intro}>
         Choose what YourHealthIQ highlights when it analyzes a product. These
         settings personalize explanations. They aren't medical advice or a

@@ -44,7 +44,13 @@ export function MyStoresScreen() {
   const saved = new Set(stores.map(s => s.locationId));
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      // Keep the loyalty number field above the keyboard.
+      automaticallyAdjustKeyboardInsets
+      keyboardDismissMode="interactive">
       <Text style={styles.heading}>Your stores</Text>
       {stores.length === 0 ? <Text style={styles.empty}>No stores saved yet. Find one below.</Text> : null}
       {stores.map(s => (
