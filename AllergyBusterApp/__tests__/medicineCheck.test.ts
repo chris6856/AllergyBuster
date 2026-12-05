@@ -203,3 +203,42 @@ describe('medicineCheckForScan', () => {
     expect(await medicineCheckForScan('0300318760129')).toEqual({medicineLabelMissing: true});
   });
 });
+
+describe('blood thinner + NSAID (warning only in the Warnings section)', () => {
+  // Real openFDA label text for Advil Dual Action (2026-12-05): the
+  // anticoagulant warning is only in "warnings", not in do_not_use/ask_doctor.
+  const ADVIL = {
+    set_id: 'advil-set-id',
+    effective_time: '20250601',
+    do_not_use: ['Do not use if you have ever had an allergic reaction to any other pain reliever/fever reducer right before or after heart surgery'],
+    ask_doctor_or_pharmacist: ['Ask a doctor or pharmacist before use if you are taking any other drug containing an NSAID (prescription or nonprescription)'],
+    warnings: [
+      'Warnings NSAID stomach bleeding warning: This product contains an NSAID, which may cause severe stomach bleeding. The chance is higher if you: are age 60 or older have had stomach ulcers or bleeding problems take a blood thinning (anticoagulant) or steroid drug take other drugs containing prescription or nonprescription NSAIDs [aspirin, ibuprofen, naproxen, or others] have 3 or more alcoholic drinks every day while using this product.',
+    ],
+    openfda: {brand_name: ['Advil Dual Action with Acetaminophen'], substance_name: ['IBUPROFEN', 'ACETAMINOPHEN']},
+  };
+  const ELIQUIS = med({displayName: 'Eliquis', ingredients: ['apixaban'], classes: ['Factor Xa Inhibitor']});
+
+  it('flags Eliquis as a caution, quoting the stomach bleeding warning', () => {
+    const findings = checkMedicines(labelTextFromDrugLabel(parseLabel(ADVIL)), [ELIQUIS]);
+    expect(findings.map(f => [f.level, f.title])).toEqual([['caution', 'Label warning relevant to Eliquis (blood thinner (anticoagulant))']]);
+    expect(findings[0].detail).toMatch(/^The label says: "The chance is higher if you: .*take a blood thinning \(anticoagulant\)/);
+  });
+
+  it('is not "no warnings found" for Eliquis anymore', () => {
+    const s = analyzeMedicines(labelTextFromDrugLabel(parseLabel(ADVIL)), [ELIQUIS])!;
+    expect([s.level, s.status]).toEqual(['caution', 'documented']);
+  });
+
+  it('also reads the Warnings part of a photographed Drug Facts panel', () => {
+    const ocr = `Drug Facts
+Active ingredient (in each tablet) Purpose
+Ibuprofen 200 mg ...... Pain reliever
+Uses temporarily relieves minor aches and pains
+Warnings
+Stomach bleeding warning: This product contains an NSAID, which may cause severe stomach bleeding. The chance is higher if you take a blood thinning (anticoagulant) or steroid drug
+Directions adults take 1 tablet every 4 to 6 hours`;
+    const f = checkMedicines(labelTextFromDrugFactsPhoto(ocr)!, [ELIQUIS]);
+    expect(f.map(x => x.level)).toEqual(['caution']);
+  });
+});

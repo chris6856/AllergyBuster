@@ -37,6 +37,13 @@ export interface LabelText {
   doNotUse: string;
   /** "Ask a doctor or pharmacist before use if you are…" and "Drug interactions": cautions. */
   askFirst: string;
+  /**
+   * The general Warnings section: cautions. OTC pain relievers put the
+   * blood-thinner warning here ("The chance [of stomach bleeding] is higher
+   * if you… take a blood thinning (anticoagulant) or steroid drug"), not in
+   * "Do not use" or "Ask a doctor", so without it Eliquis + Advil was missed.
+   */
+  warnings: string;
   /** Active ingredient names (lowercase). */
   substances: string[];
   sourceName: string;
@@ -48,6 +55,7 @@ export function labelTextFromDrugLabel(l: DrugLabel): LabelText {
   return {
     doNotUse: l.sections.doNotUse,
     askFirst: [l.sections.askDoctorOrPharmacist, l.sections.drugInteractions].filter(Boolean).join(' '),
+    warnings: l.sections.warnings,
     substances: l.substances,
     sourceName: `FDA label: ${l.brandName}`,
     sourceUrl: l.url,
@@ -83,6 +91,7 @@ export function labelTextFromDrugFactsPhoto(ocr: string): LabelText | null {
   return {
     doNotUse: grab(/do not use[\s\S]{0,400}?(?=ask a doctor|stop use|when using|keep out|directions|$)/i),
     askFirst: grab(/ask a doctor or pharmacist[\s\S]{0,400}?(?=stop use|when using|keep out|directions|$)/i),
+    warnings: grab(/warnings?\b[\s\S]{0,3000}?(?=\bdirections\b|other information|inactive ingredients|$)/i),
     substances,
     sourceName: 'Your Drug Facts label photo',
   };
@@ -114,6 +123,7 @@ export function checkMedicines(label: LabelText, meds: Medicine[]): Finding[] {
   const passages: {text: string; level: FindingLevel}[] = [
     {text: label.doNotUse, level: 'alert'},
     {text: label.askFirst, level: 'caution'},
+    {text: label.warnings, level: 'caution'},
   ];
 
   for (const med of meds.filter(m => m.rxcui)) {
