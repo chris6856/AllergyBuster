@@ -9,7 +9,7 @@ import {ProductRecord} from '../types/product';
 // The Scan tab holds barcode, label photo and search (incl. restaurants).
 export type ScanStackParamList = {
   BarcodeScan: undefined;
-  ScanResult: {barcode?: string; productId?: string; fromAlternative?: boolean};
+  ScanResult: {barcode?: string; productId?: string; browsing?: boolean};
   // forProduct: a recognised product whose label is being photographed (2.0 M9).
   PhotoCapture: {forProduct?: ProductRecord} | undefined;
   PhotoResult: {rawOcrText: string; forProduct?: ProductRecord};

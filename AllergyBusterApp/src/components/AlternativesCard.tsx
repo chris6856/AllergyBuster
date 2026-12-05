@@ -29,7 +29,7 @@ export function AlternativesCard({record, profileKeys}: {record: ProductRecord; 
   });
 
   const open = (gtin: string) => {
-    const params = {barcode: gtin, fromAlternative: true};
+    const params = {barcode: gtin, browsing: true};
     if (route.name === 'ScanResult') {
       navigation.dispatch(StackActions.push('ScanResult', params));
     } else {

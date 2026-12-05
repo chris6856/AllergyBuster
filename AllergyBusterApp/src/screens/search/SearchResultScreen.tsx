@@ -45,6 +45,13 @@ export function SearchResultScreen({route}: Props) {
   const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
 
   const productQuery = useProductSearch(mode === 'products' ? query : undefined);
+  const navigation = useNavigation<Props['navigation']>();
+  // Open full Product Insights by barcode. The search already used a free
+  // scan, so opening a result is "browsing" and doesn't use another.
+  const openProduct = useCallback(
+    (gtin: string) => navigation.push('ScanResult', {barcode: gtin, browsing: true}),
+    [navigation],
+  );
 
   const establishmentsQuery = useQuery({
     queryKey: ['establishments', query, coords, location],
@@ -161,7 +168,7 @@ export function SearchResultScreen({route}: Props) {
               </Text>
             </View>
           }
-          renderItem={({item}) => <ProductRow product={item} />}
+          renderItem={({item}) => <ProductRow product={item} onOpen={item.gtin ? () => openProduct(item.gtin!) : undefined} />}
         />
       )}
 
@@ -195,14 +202,20 @@ export function SearchResultScreen({route}: Props) {
 
 // --- Product row ---
 
-function ProductRow({product}: {product: ProductRecord}) {
+function ProductRow({product, onOpen}: {product: ProductRecord; onOpen?: () => void}) {
   const hasDeclared = product.allergens.declared.length > 0;
   const hasTraces = product.allergens.traces.length > 0;
   const hasIngredientData =
     product.completeness.hasIngredients || product.completeness.hasAllergenTags;
 
   return (
-    <View style={styles.card}>
+    <TouchableOpacity
+      style={styles.card}
+      onPress={onOpen}
+      disabled={!onOpen}
+      activeOpacity={0.75}
+      accessibilityRole={onOpen ? 'button' : undefined}
+      accessibilityHint={onOpen ? 'Opens full product insights' : undefined}>
       <View style={styles.cardHeader}>
         <View style={styles.cardIcon}>
           <Text style={styles.cardIconText}>🛒</Text>
@@ -256,10 +269,11 @@ function ProductRow({product}: {product: ProductRecord}) {
         </View>
       )}
 
-      <Text style={styles.sourceLabel}>
-        {SOURCE_LABELS[product.source]}
-      </Text>
-    </View>
+      <View style={styles.cardFooter}>
+        <Text style={styles.sourceLabel}>{SOURCE_LABELS[product.source]}</Text>
+        {onOpen ? <Text style={styles.openLink}>See full insights ›</Text> : null}
+      </View>
+    </TouchableOpacity>
   );
 }
 
@@ -419,6 +433,8 @@ function EstablishmentRow({
 }
 
 const styles = StyleSheet.create({
+  cardFooter: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'},
+  openLink: {fontSize: fontSizes.sm, fontWeight: '700', color: colors.primary},
   container: {
     flex: 1,
     backgroundColor: colors.background,

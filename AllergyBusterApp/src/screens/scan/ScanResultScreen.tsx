@@ -16,7 +16,7 @@ import {MainTabNavigationProp} from '../../navigation/navigationTypes';
 type Props = ScanStackScreenProps<'ScanResult'>;
 
 export function ScanResultScreen({route}: Props) {
-  const {barcode, productId, fromAlternative} = route.params;
+  const {barcode, productId, browsing} = route.params;
   const navigation = useNavigation<MainTabNavigationProp>();
   const {isConnected} = useNetworkStatus();
 
@@ -29,12 +29,13 @@ export function ScanResultScreen({route}: Props) {
   useEffect(() => {
     // A recognised product with no ingredient data gives the user nothing to
     // act on, so (as when a barcode isn't found) it doesn't use a free scan.
-    // Opening a suggested alternative is browsing, not a scan.
-    if (product && hasIngredientData(product) && !incrementedRef.current && !fromAlternative) {
+    // Opening a search result or a suggested alternative is browsing, not a scan
+    // (a search already used one).
+    if (product && hasIngredientData(product) && !incrementedRef.current && !browsing) {
       incrementedRef.current = true;
       increment();
     }
-  }, [product, increment, fromAlternative]);
+  }, [product, increment, browsing]);
 
   if (!isConnected) {
     return (
