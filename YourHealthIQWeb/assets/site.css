@@ -988,3 +988,124 @@ textarea {
   background: var(--white);
   color: var(--green-900);
 }
+
+/* App screenshots */
+.shot {
+  display: block;
+  width: 100%;
+  max-width: 270px;
+  height: auto;
+  border-radius: 30px;
+  border: 8px solid #102a12;
+  background: #102a12;
+  box-shadow: 0 24px 50px rgba(27, 94, 32, 0.22);
+}
+
+.hero-shots {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 10px 0 30px;
+}
+
+.hero-shots .shot {
+  width: 58%;
+}
+
+.hero-shots .shot.back {
+  transform: rotate(-5deg) translateY(36px);
+  margin-right: -14%;
+  opacity: 0.95;
+}
+
+.hero-shots .shot.front {
+  position: relative;
+  z-index: 2;
+  transform: rotate(3deg);
+}
+
+@media (max-width: 860px) {
+  .hero-shots .shot {
+    width: 62%;
+    max-width: 250px;
+  }
+}
+
+.glance-shots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 28px;
+  justify-items: center;
+}
+
+@media (max-width: 760px) {
+  .glance-shots {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 28px;
+}
+
+figure {
+  margin: 0;
+}
+
+.gallery figure,
+.glance-shots figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+figcaption {
+  margin-top: 14px;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  max-width: 270px;
+}
+
+figcaption strong {
+  display: block;
+  color: var(--green-900);
+  font-size: 1.02rem;
+}
+
+/* Step with a screenshot beside it */
+.step-media {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 24px;
+  align-items: start;
+}
+
+.step-media .shot {
+  max-width: 220px;
+}
+
+@media (max-width: 760px) {
+  .step-media {
+    grid-template-columns: 1fr;
+  }
+
+  .step-media .shot {
+    max-width: 240px;
+    margin: 8px auto 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-shots .shot {
+    width: 47%;
+  }
+
+  .hero-shots .shot.back {
+    margin-right: -8%;
+    transform: rotate(-4deg) translateY(26px);
+  }
+}
