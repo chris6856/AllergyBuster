@@ -122,7 +122,7 @@ export function HomeScreen() {
         <Text style={styles.appName}>YourHealthIQ</Text>
         <Text style={styles.date}>{today}</Text>
         <Text style={styles.tagline}>
-          Know what's in your food — before you eat it.
+          Do we really know what's in our food?
         </Text>
       </View>
 
