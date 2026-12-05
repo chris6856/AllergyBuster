@@ -1,0 +1,8 @@
+# YourHealthIQ (Bluehost / Apache)
+RewriteEngine On
+# Always use https and the bare domain (www.yourhealthiq.health -> yourhealthiq.health)
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://yourhealthiq.health%{REQUEST_URI} [L,R=301]
+
+ErrorDocument 404 /index.html
