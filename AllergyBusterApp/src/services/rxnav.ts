@@ -29,6 +29,9 @@ export function parseProperties(d: any): {rxcui: string; name: string; tty: stri
 }
 
 /** Ingredient concepts (IN / MIN) from /rxcui/{id}/related.json?tty=IN+MIN. */
+// Note: pass tty as 'IN MIN' (space). The HTTP client encodes a space as '+',
+// which RxNav reads as a separator; a literal '+' becomes %2B and RxNav
+// answers "Path or Query Parameter error" (brand names like Eliquis failed).
 export function parseRelatedIngredients(d: any): {rxcui: string; name: string}[] {
   const groups: any[] = d?.relatedGroup?.conceptGroup ?? [];
   const out: {rxcui: string; name: string}[] = [];
@@ -93,7 +96,7 @@ export async function resolveMedicine(rxcui: string): Promise<{name: string; ing
   if (props && (props.tty === 'IN' || props.tty === 'MIN' || props.tty === 'PIN')) {
     ingredients = [{rxcui: props.rxcui, name: props.name}];
   } else {
-    ingredients = parseRelatedIngredients(await get<any>(`/rxcui/${rxcui}/related.json`, {tty: 'IN+MIN'}));
+    ingredients = parseRelatedIngredients(await get<any>(`/rxcui/${rxcui}/related.json`, {tty: 'IN MIN'}));
   }
   const classLists = await Promise.all(
     ingredients.map(i =>

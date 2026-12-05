@@ -21,8 +21,14 @@ const RX = {
   '/spellingsuggestions.json?name=sotolol': {suggestionGroup: {suggestionList: {suggestion: ['sotalol']}}},
   '/spellingsuggestions.json?name=zoloft': {suggestionGroup: {suggestionList: {suggestion: ['zoloft']}}},
   '/rxcui/82728/properties.json': {properties: {rxcui: '82728', name: 'Zoloft', tty: 'BN'}},
-  '/rxcui/82728/related.json?tty=IN+MIN': {relatedGroup: {conceptGroup: [{tty: 'IN', conceptProperties: [{rxcui: '36437', name: 'sertraline'}]}]}},
+  '/rxcui/82728/related.json?tty=IN MIN': {relatedGroup: {conceptGroup: [{tty: 'IN', conceptProperties: [{rxcui: '36437', name: 'sertraline'}]}]}},
   '/rxclass/class/byRxcui.json?rxcui=36437': {rxclassDrugInfoList: {rxclassDrugInfo: [{rxclassMinConceptItem: {className: 'Serotonin Reuptake Inhibitor'}}]}},
+  // Eliquis (brand) → apixaban, a Factor Xa inhibitor (live RxNav, 2026-12-05).
+  '/rxcui.json?name=eliquis': {idGroup: {rxnormId: ['1364436']}},
+  '/spellingsuggestions.json?name=eliquis': {suggestionGroup: {suggestionList: {suggestion: ['eliquis']}}},
+  '/rxcui/1364436/properties.json': {properties: {rxcui: '1364436', name: 'Eliquis', tty: 'BN'}},
+  '/rxcui/1364436/related.json?tty=IN MIN': {relatedGroup: {conceptGroup: [{tty: 'IN', conceptProperties: [{rxcui: '1364430', name: 'apixaban'}]}, {tty: 'MIN'}]}},
+  '/rxclass/class/byRxcui.json?rxcui=1364430': {rxclassDrugInfoList: {rxclassDrugInfo: [{rxclassMinConceptItem: {className: 'Factor Xa Inhibitor'}}]}},
   '/rxcui/9947/properties.json': {properties: {rxcui: '9947', name: 'sotalol', tty: 'IN'}},
   '/rxclass/class/byRxcui.json?rxcui=9947': {rxclassDrugInfoList: {rxclassDrugInfo: [{rxclassMinConceptItem: {className: 'Antiarrhythmic'}}]}},
 } as Record<string, unknown>;
@@ -43,7 +49,7 @@ beforeEach(() => {
 
 describe('RxNav parsing', () => {
   it('parses related ingredients and EPC classes', () => {
-    expect(parseRelatedIngredients(RX['/rxcui/82728/related.json?tty=IN+MIN'])).toEqual([{rxcui: '36437', name: 'sertraline'}]);
+    expect(parseRelatedIngredients(RX['/rxcui/82728/related.json?tty=IN MIN'])).toEqual([{rxcui: '36437', name: 'sertraline'}]);
     expect(parseEpcClasses(RX['/rxclass/class/byRxcui.json?rxcui=36437'])).toEqual(['Serotonin Reuptake Inhibitor']);
     expect(parseEpcClasses({})).toEqual([]);
   });
@@ -77,6 +83,18 @@ describe('resolveMedicine', () => {
       ingredients: ['sertraline'],
       classes: ['Serotonin Reuptake Inhibitor'],
     });
+  });
+
+  it('resolves Eliquis to apixaban, a blood thinner', async () => {
+    expect(await searchMedicines('eliquis')).toEqual([{rxcui: '1364436', name: 'eliquis', match: 'exact'}]);
+    expect(await resolveMedicine('1364436')).toEqual({name: 'Eliquis', ingredients: ['apixaban'], classes: ['Factor Xa Inhibitor']});
+  });
+
+  it('sends tty so RxNav reads two types (IN+MIN), not a literal plus (IN%2BMIN)', () => {
+    // RxNav rejects %2B with "Path or Query Parameter error"; that broke every brand name.
+    const realAxios = jest.requireActual('axios');
+    const uri = realAxios.getUri({url: 'https://rxnav.nlm.nih.gov/REST/rxcui/1/related.json', params: {tty: 'IN MIN'}});
+    expect(uri).toBe('https://rxnav.nlm.nih.gov/REST/rxcui/1/related.json?tty=IN+MIN');
   });
 
   it('uses an ingredient concept directly', async () => {
