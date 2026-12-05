@@ -3,10 +3,16 @@ import React
 import React_RCTAppDelegate
 import ReactAppDependencyProvider
 
+/// Apps built with the iOS 27 SDK must use the UIScene lifecycle (iOS
+/// otherwise stops them at launch: UIApplicationEvaluateRuntimeIssueFor-
+/// NoSceneLifecycleAdoption). The app delegate creates React Native once;
+/// the scene delegate below creates the window and starts React Native in it.
+/// The scene is declared in Info.plist (UIApplicationSceneManifest).
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
+  /// Set by SceneDelegate; kept because some libraries still read
+  /// UIApplication.shared.delegate.window.
   var window: UIWindow?
-
   var reactNativeDelegate: ReactNativeDelegate?
   var reactNativeFactory: RCTReactNativeFactory?
 
@@ -20,16 +26,31 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     reactNativeDelegate = delegate
     reactNativeFactory = factory
+    return true
+  }
+}
 
-    window = UIWindow(frame: UIScreen.main.bounds)
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
 
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    guard let windowScene = scene as? UIWindowScene,
+          let factory = (UIApplication.shared.delegate as? AppDelegate)?.reactNativeFactory else {
+      return
+    }
+    let window = UIWindow(windowScene: windowScene)
+    self.window = window
+    (UIApplication.shared.delegate as? AppDelegate)?.window = window
     factory.startReactNative(
       withModuleName: "AllergyBusterApp",
       in: window,
-      launchOptions: launchOptions
+      launchOptions: nil
     )
-
-    return true
+    window.makeKeyAndVisible()
   }
 }
 
