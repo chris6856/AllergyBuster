@@ -71,6 +71,24 @@ workflows:
           echo "=== lines 1055-1075 after patch (around error 1068) ==="
           sed -n '1055,1075p' "$BRIDGE"
 
+      - name: Raise old pod deployment targets (Xcode 27)
+        script: |
+          # Xcode 27 rejects deployment targets below iOS 15.0. Some pods' privacy /
+          # resource bundle targets (GoogleDataTransport, nanopb, PromisesObjC,
+          # GTMSessionFetcher, GoogleToolboxForMac, GoogleUtilities, RNCAsyncStorage,
+          # RNPermissions) declare iOS 9-13.4. The Podfile post_install also raises
+          # them; this patches the generated project directly as a guarantee.
+          echo "=== building commit ==="
+          git log -1 --oneline
+          PBX=AllergyBusterApp/ios/Pods/Pods.xcodeproj/project.pbxproj
+          echo "=== deployment targets below 15 before patch ==="
+          grep -cE 'IPHONEOS_DEPLOYMENT_TARGET = "?(9|10|11|12|13|14)(\.[0-9]+)*"?;' "$PBX" || true
+          sed -E -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = "?(9|10|11|12|13|14)(\.[0-9]+)*"?;/IPHONEOS_DEPLOYMENT_TARGET = 16.0;/g' "$PBX"
+          echo "=== deployment targets below 15 after patch (must be 0) ==="
+          LEFT=$(grep -cE 'IPHONEOS_DEPLOYMENT_TARGET = "?(9|10|11|12|13|14)(\.[0-9]+)*"?;' "$PBX" || true)
+          echo "$LEFT"
+          [ "$LEFT" = "0" ] || exit 1
+
       - name: Set up keychain
         script: |
           keychain initialize
