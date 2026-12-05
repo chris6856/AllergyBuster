@@ -89,7 +89,9 @@ export function analyzeAdditives(p: ProductRecord): InsightSection {
       detail: detailParts.join(' '),
       source: info.efsa?.url
         ? {name: 'EFSA evaluation', url: info.efsa.url, date: info.efsa.date ?? undefined}
-        : {name: DATA.meta.source, url: DATA.meta.sourceUrl},
+        : // No link: the taxonomy URL is a raw JSON file, and OFF's per-additive
+          // pages now require an account (found in TestFlight 2.0.0 (44)).
+          {name: 'Open Food Facts additives data'},
     });
   }
   // Flagged additives first, then alphabetical by E-number.

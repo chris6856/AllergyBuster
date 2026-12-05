@@ -17,6 +17,43 @@ import {MainTabNavigationProp} from '../navigation/navigationTypes';
 import {useAllergyProfile} from '../providers/AllergyProfileProvider';
 import {profileLabel} from '../utils/allergenMatching';
 import {APP_VERSION, BUILD_NUMBER} from '../constants/version';
+import {usePreferences} from '../providers/PreferencesProvider';
+import {useMedicines} from '../hooks/useMedicines';
+import {useStores} from '../hooks/useStores';
+import {Preferences} from '../types/preferences';
+
+/** "Additives, packaging, GMO · Sugar ≤ 10 g · Sodium ≤ 460 mg" */
+function preferencesSummary(p: Preferences): string {
+  const on = [p.additives && 'Additives', p.packaging && 'Packaging', p.fragrance && 'Fragrance', p.gmo && 'GMO'].filter(Boolean);
+  const limits = [
+    p.addedSugar.enabled && `Sugar ≤ ${p.addedSugar.limitPerServingG} g`,
+    p.sodium.enabled && `Sodium ≤ ${p.sodium.limitPerServingMg} mg`,
+  ].filter(Boolean);
+  const parts = [on.join(', '), ...limits].filter(Boolean);
+  return parts.length ? parts.join(' · ') : 'Nothing highlighted. Choose what matters to you.';
+}
+
+/** One setup area on Home, styled like the allergy card. */
+function SetupCard(props: {icon: string; title: string; summary: string; isSet: boolean; highlight?: boolean; hint: string; onPress: () => void}) {
+  return (
+    <TouchableOpacity
+      style={[styles.profileCard, styles.setupGap, props.highlight && !props.isSet && styles.profileCardSetup]}
+      onPress={props.onPress}
+      activeOpacity={0.75}
+      accessibilityRole="button"
+      accessibilityLabel={`${props.title}. ${props.summary}`}
+      accessibilityHint={props.hint}>
+      <Text style={styles.setupIcon}>{props.icon}</Text>
+      <View style={styles.actionBody}>
+        <Text style={styles.actionLabel}>{props.title}</Text>
+        <Text style={styles.actionDescription} numberOfLines={2}>
+          {props.summary}
+        </Text>
+      </View>
+      <Text style={styles.profileEdit}>{props.isSet ? 'Edit' : 'Set up'} ›</Text>
+    </TouchableOpacity>
+  );
+}
 
 type QuickAction = {
   icon: string;
@@ -62,6 +99,9 @@ export function HomeScreen() {
   const {isConnected} = useNetworkStatus();
   const {data: tip, isLoading: tipLoading} = useDailyTip();
   const {profile, hasProfile} = useAllergyProfile();
+  const {preferences} = usePreferences();
+  const {data: medicines = []} = useMedicines();
+  const {data: stores = []} = useStores();
 
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
@@ -86,56 +126,44 @@ export function HomeScreen() {
         </Text>
       </View>
 
-      {/* My Allergies */}
+      {/* Setup areas: allergies, preferences, medicines, stores */}
       <View style={styles.section}>
-        <TouchableOpacity
-          style={[styles.profileCard, !hasProfile && styles.profileCardSetup]}
+        <SetupCard
+          icon="🛡️"
+          title={hasProfile ? 'My Allergies' : 'Set Up My Allergies'}
+          summary={hasProfile ? profile.allergens.map(profileLabel).join(', ') : 'Get personal alerts on every scan for the allergens that matter to you.'}
+          isSet={hasProfile}
+          highlight
+          hint="Choose which allergens YourHealthIQ alerts you about"
           onPress={() => navigation.navigate('AllergyProfile')}
-          activeOpacity={0.75}
-          accessibilityRole="button"
-          accessibilityLabel={hasProfile ? 'Edit my allergies' : 'Set up my allergies'}
-          accessibilityHint="Choose which allergens YourHealthIQ alerts you about">
-          <View style={styles.actionBody}>
-            <Text style={styles.actionLabel}>
-              {hasProfile ? 'My Allergies' : 'Set Up My Allergies'}
-            </Text>
-            <Text style={styles.actionDescription} numberOfLines={2}>
-              {hasProfile
-                ? profile.allergens.map(profileLabel).join(', ')
-                : 'Get personal alerts on every scan for the allergens that matter to you.'}
-            </Text>
-          </View>
-          <Text style={styles.profileEdit}>{hasProfile ? 'Edit' : 'Start'} ›</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.prefsLink}
+        />
+        <SetupCard
+          icon="🎯"
+          title="My Preferences"
+          summary={preferencesSummary(preferences)}
+          isSet
+          hint="Choose what YourHealthIQ highlights: additives, sugar, sodium, packaging, fragrance, GMO"
           onPress={() => navigation.navigate('Preferences')}
-          accessibilityRole="button"
-          accessibilityLabel="My preferences"
-          accessibilityHint="Choose what YourHealthIQ highlights: additives, sugar, sodium, packaging, fragrance, GMO">
-          <Text style={styles.prefsLinkText}>
-            My Preferences: additives, sugar, sodium, packaging, fragrance, GMO ›
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.prefsLink}
+        />
+        <SetupCard
+          icon="💊"
+          title="My Medicines"
+          summary={medicines.length ? medicines.map(m => m.displayName).join(', ') : "Add what you take; we'll check medicine labels for warnings."}
+          isSet={medicines.length > 0}
+          hint="Add your medicines so scanned medicines are checked for label warnings"
           onPress={() => navigation.navigate('MyMedicines')}
-          accessibilityRole="button"
-          accessibilityLabel="My medicines"
-          accessibilityHint="Add your medicines so scanned medicines are checked for label warnings">
-          <Text style={styles.prefsLinkText}>💊 My Medicines: check labels against what you take ›</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.prefsLink}
+        />
+        <SetupCard
+          icon="🏬"
+          title="My Stores"
+          summary={stores.length ? stores.map(st => st.name).join(', ') : 'Pick your store to see prices, sales and aisles on your lists.'}
+          isSet={stores.length > 0}
+          hint="Save the stores you shop at to see prices, sales and aisles on your lists"
           onPress={() => navigation.navigate('MyStores')}
-          accessibilityRole="button"
-          accessibilityLabel="My stores"
-          accessibilityHint="Save the stores you shop at to see prices, sales and aisles on your lists">
-          <Text style={styles.prefsLinkText}>🏬 My Stores: prices, sales and aisles for your lists ›</Text>
-        </TouchableOpacity>
+        />
       </View>
 
-      {/* Daily tip */}
+      {/* Daily tip (compact; tap to read it all) */}
       <View style={styles.section}>
         <TipCard text={tip?.text} isLoading={tipLoading} />
       </View>
@@ -249,15 +277,8 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
     borderWidth: 2,
   },
-  prefsLink: {
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xs,
-  },
-  prefsLinkText: {
-    fontSize: fontSizes.sm,
-    color: colors.primary,
-    fontWeight: '600',
-  },
+  setupGap: {marginBottom: spacing.sm},
+  setupIcon: {fontSize: 22, marginRight: spacing.md},
   profileEdit: {
     fontSize: fontSizes.md,
     fontWeight: '700',
