@@ -2,7 +2,6 @@ import React, {useState} from 'react';
 import {ActivityIndicator, Linking, Platform, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {usePurchase} from '../providers/PurchaseProvider';
 import {APPLE_EULA_URL, PlanId, PRIVACY_URL, TERMS_URL} from '../constants/purchases';
-import {APP_NAME} from '../constants/brand';
 import {borderRadius, colors, fontSizes, spacing} from '../constants/theme';
 
 const BENEFITS = [
@@ -83,7 +82,7 @@ export function SubscriptionOffer() {
       <Text style={styles.fine}>
         {chosen.price}, billed through your {Platform.OS === 'ios' ? 'Apple ID' : 'Google Play account'}. The subscription renews
         automatically unless you cancel at least 24 hours before the end of the current period. Manage or cancel anytime in your{' '}
-        {Platform.OS === 'ios' ? 'App Store account settings' : 'Google Play subscriptions'}. Bought {APP_NAME} (AllergyBuster)
+        {Platform.OS === 'ios' ? 'App Store account settings' : 'Google Play subscriptions'}. Bought AllergyBuster
         lifetime access before? Tap Restore purchases; you keep it.
       </Text>
       <View style={styles.links}>
