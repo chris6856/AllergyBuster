@@ -256,7 +256,7 @@ async function handleTip(request: Request, env: Env): Promise<Response> {
 // ─── Contact handler ──────────────────────────────────────────────────────────
 
 async function handlePostContact(request: Request, env: Env): Promise<Response> {
-  let body: { firstName?: string; lastName?: string; email?: string; topic?: string; message?: string };
+  let body: { firstName?: string; lastName?: string; email?: string; topic?: string; message?: string; site?: string };
   try {
     body = await request.json() as typeof body;
   } catch {
@@ -276,8 +276,22 @@ async function handlePostContact(request: Request, env: Env): Promise<Response> 
     'privacy':      'Privacy or Legal',
     'partnership':  'Partnership / Press',
     'other':        'Other',
+    // YourHealthIQ website (Contact + Share an idea)
+    'subscription':    'Subscription or purchase',
+    'idea':            'Idea',
+    'finding':         'Product finding',
+    'data-correction': 'Product data correction',
+    'store-request':   'Store request',
   };
-  const topicLabel = subjectMap[topic] ?? topic;
+  const topicLabel = subjectMap[topic] ?? topic.slice(0, 40);
+
+  // The YourHealthIQ website (yourhealthiq.health) sends site: 'yourhealthiq';
+  // its messages go to the YourHealthIQ mailbox. Everything else is AllergyBuster.
+  const yhiq = body.site === 'yourhealthiq';
+  const brand = yhiq ? 'YourHealthIQ' : 'AllergyBuster';
+  const inbox = yhiq ? 'info@yourhealthiq.health' : 'info@allergybusted.com';
+  // Visitor text goes into an HTML email: escape it.
+  const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
     method: 'POST',
@@ -286,13 +300,15 @@ async function handlePostContact(request: Request, env: Env): Promise<Response> 
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: { email: 'noreply@allergybusted.com', name: 'AllergyBuster Contact' },
+      // Sender stays on the SendGrid-verified allergybusted.com domain until
+      // yourhealthiq.health is authenticated in SendGrid.
+      from: { email: 'noreply@allergybusted.com', name: `${brand} Contact` },
       reply_to: { email: email.trim(), name: fullName },
-      personalizations: [{ to: [{ email: 'info@allergybusted.com' }] }],
-      subject: `[AllergyBuster] ${topicLabel} — ${fullName}`,
+      personalizations: [{ to: [{ email: inbox }] }],
+      subject: `[${brand}] ${topicLabel} — ${fullName}`,
       content: [
         { type: 'text/plain', value: `From: ${fullName} <${email.trim()}>\nTopic: ${topicLabel}\n\n${message.trim()}` },
-        { type: 'text/html',  value: `<p><strong>From:</strong> ${fullName} &lt;${email.trim()}&gt;</p><p><strong>Topic:</strong> ${topicLabel}</p><hr/><p style="white-space:pre-wrap">${message.trim()}</p>` },
+        { type: 'text/html',  value: `<p><strong>From:</strong> ${esc(fullName)} &lt;${esc(email.trim())}&gt;</p><p><strong>Topic:</strong> ${esc(topicLabel)}</p><hr/><p style="white-space:pre-wrap">${esc(message.trim())}</p>` },
       ],
     }),
   });

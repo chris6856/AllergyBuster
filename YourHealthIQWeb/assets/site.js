@@ -61,6 +61,7 @@
           lastName: value(form, 'lastName'),
           email: value(form, 'email'),
           topic: value(form, 'topic'),
+          site: 'yourhealthiq',
           message: buildMessage(form),
         }),
       })
@@ -81,7 +82,7 @@
           });
         })
         .catch(function () {
-          status.textContent = "Sorry, that didn't send. Please try again in a few minutes.";
+          status.textContent = "Sorry, that didn't send. Please try again in a few minutes, or email info@yourhealthiq.health.";
           status.className = 'form-status error';
         })
         .then(function () {
