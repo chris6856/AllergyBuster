@@ -52,6 +52,7 @@ export type RootStackParamList = {
   Preferences: undefined;
   MyMedicines: undefined;
   MyStores: undefined;
+  Paywall: undefined;
 };
 
 // --- Typed navigation props ---

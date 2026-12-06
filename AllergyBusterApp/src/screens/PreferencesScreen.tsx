@@ -75,6 +75,7 @@ function AdvisorRow() {
 
 /** Premium status (2.0 M11) with the store's manage/cancel page. */
 function PremiumRow() {
+  const navigation = useNavigation<RootNavigationProp>();
   const {hasLifetime, subscriptionActive} = usePurchase();
   const status = hasLifetime
     ? 'Lifetime access (bought as AllergyBuster). Thank you!'
@@ -90,6 +91,10 @@ function PremiumRow() {
           Manage or cancel subscription ›
         </Text>
       ) : null}
+      {/* Anyone can see the plans, not only after the free scans run out. */}
+      <Text style={[styles.link, styles.premiumLink]} accessibilityRole="link" onPress={() => navigation.navigate('Paywall')}>
+        {hasLifetime || subscriptionActive ? 'View plans ›' : 'See Premium plans ›'}
+      </Text>
     </View>
   );
 }
