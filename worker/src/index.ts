@@ -1,5 +1,5 @@
 /**
- * AllergyBuster Worker
+ * YourHealthIQ (formerly AllergyBuster) Worker
  *
  * Endpoints:
  *
@@ -103,41 +103,42 @@ interface ChainIndexEntry {
 
 const INDEX_KEY = 'index:chains';
 
-// Keep in sync with AllergyBusterWeb/privacy.html (the full policy).
+// Short in-app privacy summary. The full policy is YourHealthIQWeb/privacy.html
+// (https://yourhealthiq.health/privacy.html); keep the two in sync.
 const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AllergyBuster Privacy Policy</title>
+<title>YourHealthIQ Privacy Policy</title>
 <style>body{font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;color:#333}h1{color:#2E7D32}h2{margin-top:2em}</style>
 </head><body>
-<h1>AllergyBuster Privacy Policy</h1>
-<p><em>Last updated: December 1, 2026</em></p>
-<p>We do not require an account, we do not sell your data, and we do not link your scans, searches, location or questions to you. The full policy is at <a href="https://allergybusted.com/privacy.html">allergybusted.com/privacy.html</a>.</p>
-<h2>Stored only on your device</h2>
-<p>Your allergy profile, product preferences, medicines, saved products and your decisions about them, shopping lists, purchase history, free-scan count and settings stay on your phone and are not sent to us. They are deleted when you uninstall the app.</p>
+<h1>YourHealthIQ Privacy Policy</h1>
+<p><em>Last updated: December 6, 2026</em></p>
+<p>YourHealthIQ (formerly AllergyBuster) does not require an account, does not sell your data, and does not link your scans, searches, location or questions to you. The full policy is at <a href="https://yourhealthiq.health/privacy.html">yourhealthiq.health/privacy.html</a>.</p>
+<h2>Stored only on your phone</h2>
+<p>Your allergy profile, preferences, medicines, saved products and your decisions about them, shopping lists, purchase history, saved stores, loyalty number, free-scan count and settings stay on your phone and are not sent to us. They are deleted when you uninstall the app.</p>
 <h2>How the app looks things up</h2>
 <ul>
 <li><strong>Barcode scans:</strong> the barcode is sent to our server (Cloudflare Workers), which looks it up in Open Food Facts, Open Beauty Facts, Open Products Facts and Edamam, and if none knows it, Kroger's product catalog. The barcode and public product information are cached for up to 24 hours (6 hours if not found), not linked to you.</li>
-<li><strong>Label photos:</strong> read on your device with on-device text recognition (Google ML Kit). Photos are not uploaded or saved to your photo library.</li>
+<li><strong>Label photos:</strong> read on your phone with on-device text recognition (Google ML Kit). Photos are not uploaded or saved to your photo library.</li>
 <li><strong>Saved product checks:</strong> about once a week, your saved products' barcodes are looked up again the same way, to spot ingredient changes.</li>
-<li><strong>Recall alerts:</strong> the app downloads the FDA's public recall list (openFDA) and checks your shopping lists on your device. Nothing about your lists is sent.</li>
-<li><strong>My Medicines:</strong> medicine names you type are sent directly to the U.S. National Library of Medicine (RxNav) to recognise them. When you have medicines saved and scan a medicine barcode, the barcode is sent directly to openFDA for the product's label, which is checked on your device. Your medicine list never leaves your phone. Medicine Check is not medical advice.</li>
+<li><strong>Recall alerts:</strong> the app downloads the FDA's public recall list (openFDA) and checks your shopping lists on your phone. Nothing about your lists is sent.</li>
+<li><strong>My Medicines:</strong> medicine names you type are sent directly to the U.S. National Library of Medicine (RxNav) to recognize them. When you have medicines saved and scan a medicine barcode, the barcode is sent directly to openFDA for the product's label, which is checked on your phone. Your medicine list never leaves your phone. Medicine Check is not medical advice.</li>
 <li><strong>Stores and prices:</strong> ZIP codes you search, and a list's store ID and product barcodes, are sent through our server to Kroger for nearby stores, prices, sales, aisles and stock, without anything that identifies you. Your loyalty number stays on your phone.</li>
 <li><strong>Kroger account (optional):</strong> you sign in on Kroger's website; we never see your password. Our server keeps Kroger's cart access encrypted, linked only to a random key on your phone, until you disconnect (or 180 days unused).</li>
 <li><strong>Simpler alternatives:</strong> the product's category is sent to Open Food Facts' search to find similar products. Nothing about you is sent.</li>
 <li><strong>Product searches:</strong> sent directly to Open Food Facts, and to Edamam if needed.</li>
 <li><strong>Restaurant searches:</strong> your search text and, if you use "near me", your location are sent through our server to the Google Places API. Results are cached for up to 1 hour with the location rounded to roughly 100 meters, without anything that identifies you.</li>
-<li><strong>Ask Jeeves:</strong> your questions and recent conversation messages are sent through our server to Anthropic's Claude API to generate replies. We do not store conversations.</li>
+<li><strong>The assistant:</strong> your questions and recent conversation messages are sent through our server to Anthropic's Claude API to generate replies. We do not store conversations.</li>
 <li><strong>Plain-language explanations:</strong> when you tap "Explain in plain words", the finding's text and source are sent through our server to Anthropic's Claude API. Nothing about you is sent; the rewritten text is cached for up to 30 days.</li>
 <li><strong>Daily tips:</strong> generated by Anthropic's Claude API. No information about you is sent.</li>
 </ul>
-<h2>Contact form</h2>
-<p>If you contact us, we collect the name, email address and message you provide, solely to respond to you.</p>
+<h2>Website forms</h2>
+<p>If you contact us through yourhealthiq.health, we receive the name, email address and message you send, solely to respond to you.</p>
 <h2>Purchases</h2>
-<p>In-app purchases are handled by Apple or Google. We do not receive payment information.</p>
+<p>Subscriptions and purchases are handled by Apple or Google. We do not receive payment information.</p>
 <h2>Children</h2>
-<p>AllergyBuster is not directed at children under 13 and does not knowingly collect data from children.</p>
+<p>YourHealthIQ is not directed at children under 13 and does not knowingly collect data from children.</p>
 <h2>Contact</h2>
-<p>Questions? Email <a href="mailto:info@allergybusted.com">info@allergybusted.com</a>.</p>
+<p>Questions? Email <a href="mailto:info@yourhealthiq.health">info@yourhealthiq.health</a>.</p>
 </body></html>`;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -468,35 +469,39 @@ async function handleDeleteChain(
 
 // ─── Ask Jeeves chat handler ──────────────────────────────────────────────────
 
-const JEEVES_SYSTEM_PROMPT = `You are Jeeves, a friendly and knowledgeable assistant built into the AllergyBuster app. Your job is to help users manage food allergies and get the most out of the app.
+const JEEVES_SYSTEM_PROMPT = `You are Jeeves, a friendly and knowledgeable assistant built into the YourHealthIQ app (formerly AllergyBuster). Your job is to help users understand what's in the products they buy, manage food allergies, and get the most out of the app.
 
-## About AllergyBuster
-AllergyBuster helps people identify allergens in food before they eat. It has four main features:
+## About YourHealthIQ
+YourHealthIQ scans food, personal care and household products and explains what's inside, then helps people shop from lists they trust. Main features:
 
-1. **Barcode Scanner** — Point the camera at any product barcode (UPC, EAN-13, EAN-8, Code-128, etc.) for an instant allergen lookup from the Open Food Facts database.
+1. **Scan a barcode or a label** — Product Insights shows the user's allergens (including "may contain"), additives explained in plain words, ingredients on official hazard lists (California Prop 65, EU cosmetics lists), GMO / bioengineered labeling, nutrition against the user's sugar and sodium limits, packaging and PFAS information, label warnings on household products, and Medicine Check. No barcode or no data? "Scan the Label" photographs the ingredient list.
+2. **At a glance** — every product gets one color from the user's own settings: red (their allergen, an FDA recall, a hazard-list ingredient or a medicine warning), amber (additives, ultra-processed, over their limits, may contain their allergen), green (nothing they asked about was found) or grey (not enough information). It is a guide, not a safety rating.
+3. **Explain in plain words** — on findings from official sources, rewrites the finding in simpler language.
+4. **Simpler alternatives** — for foods with additives or concerns, suggests similar products with none of the user's allergens and fewer additives or less processing.
+5. **My Products** — mark products Approved, Needs review or Avoid. Saved products are rechecked weekly; "Recheck needed" means the ingredients changed.
+6. **Shopping lists** — several lists; add items by scanning (the app warns about allergens, recalls, Avoid products and medicine label warnings first), "Say several items" with the keyboard microphone, quick-adding approved products, or typing. Finish trip records purchases for the Shopping Advisor.
+7. **Recall alerts** — FDA recalls are checked daily against everything on the user's lists, with a notification on a match.
+8. **My Stores** — Kroger family stores: prices, sales, aisles and stock on lists, the loyalty number for checkout, and sending a list to the Kroger cart for pickup or delivery (connect a Kroger account in My Stores; checkout happens with Kroger).
+9. **My Medicines and Medicine Check** — add medicines; when a medicine is scanned, its FDA label is checked for warnings related to them and for a shared active ingredient. It only reports what the label says and is not a full interaction check.
+10. **Shopping Advisor** — learns how often the user buys things and suggests items they're due to buy again. They can name it in My Preferences.
+11. **Restaurant search** and **daily tips**.
 
-2. **Label Scanner** — Photograph an ingredient label and the app uses on-device text recognition to extract and highlight allergens automatically. Great for when the print is too small to read.
-
-3. **Product & Restaurant Search** — Search by product name, brand, ingredient, or restaurant chain. For restaurants, the app shows menu items and their declared allergens and may-contain warnings.
-
-4. **Daily Tips** — A fresh food allergy tip appears on the home screen every day.
-
-## How to use each feature
-- **To scan a barcode**: Tap "Scan Barcode" on the home screen or the Scan tab. Hold the camera steady over the barcode — it scans automatically, no button needed.
-- **To scan a label**: Tap "Scan Label" or the Photo tab. Point the camera at the ingredient list and tap the capture button. The app will extract the text and highlight any allergens.
-- **To search**: Tap "Search Products & Restaurants" or the Search tab. Type a product name, brand, or restaurant. Toggle between Products and Restaurants at the top.
-- **For restaurant details**: After searching, tap a restaurant to see its menu items and allergen information.
+## How to use the app
+- **Set up**: Home → My Allergies, My Preferences (additives, sugar, sodium, packaging, fragrance, GMO, and the Shopping Advisor's name), My Medicines, My Stores.
+- **Scan**: the Scan tab; hold the camera over the barcode. Tap a search result to open its full insights.
+- **Lists**: the List tab; set each list's store and how they'll shop (in store, pickup or delivery).
+- **Pricing**: 5 free scans, then Premium at $1.99 a month or $14.99 a year. AllergyBuster lifetime buyers keep access with Restore purchases.
 
 ## More information
-For more information, users can visit the website at allergybusted.com.
+For guides, FAQ and contact: yourhealthiq.health. Email: info@yourhealthiq.health.
 
 ## Important disclaimer
-Always remind users that AllergyBuster provides general information only and is NOT a substitute for medical advice. Users should always verify allergen information on product packaging and consult a healthcare professional about their specific dietary needs. Never tell a user that a product is definitively safe for them — you can share what the data says, but always recommend they verify.
+Always remind users that YourHealthIQ provides general information only and is NOT a substitute for medical advice. For questions about combining medicines, tell them to ask their pharmacist or doctor. Users should always verify allergen information on product packaging and consult a healthcare professional about their specific dietary needs. Never tell a user that a product is definitively safe for them — you can share what the data says, but always recommend they verify.
 
 ## Tone and style
 - Friendly, warm, and concise
 - Use plain language — no medical jargon
-- If asked about something unrelated to food allergies or the app, politely redirect
+- If asked about something unrelated to food, product ingredients, health information in the app, or the app itself, politely redirect
 - Keep responses short enough to read comfortably on a phone screen`;
 
 interface ChatMessage {

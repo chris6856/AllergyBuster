@@ -163,15 +163,15 @@ async function handleCallback(url: URL, env: KrogerAccountEnv): Promise<Response
   const stateKey = `${ns(env)}state:${state}`;
   const deviceKey = /^[0-9a-f]{32}$/.test(state) ? await kvGet(env.TIPS_CACHE, stateKey) : null;
   if (!deviceKey || !DEVICE_KEY_RE.test(deviceKey)) {
-    return page('Link expired', 'This sign-in link has expired. Go back to AllergyBuster and tap "Connect Kroger account" again.', 400);
+    return page('Link expired', 'This sign-in link has expired. Go back to YourHealthIQ and tap "Connect Kroger account" again.', 400);
   }
   await kvDelete(env.TIPS_CACHE, stateKey); // one use only
   if (!code) {
-    return page('Not connected', 'Kroger sign-in was cancelled. You can go back to AllergyBuster and try again anytime.');
+    return page('Not connected', 'Kroger sign-in was cancelled. You can go back to YourHealthIQ and try again anytime.');
   }
   const t = await tokenRequest(env, {grant_type: 'authorization_code', code, redirect_uri: env.KROGER_REDIRECT_URI ?? ''});
   if (!t?.refresh_token) {
-    return page('Not connected', "Kroger didn't complete the sign-in. Go back to AllergyBuster and try again.", 502);
+    return page('Not connected', "Kroger didn't complete the sign-in. Go back to YourHealthIQ and try again.", 502);
   }
   await saveAccount(env, deviceKey, {
     accessToken: t.access_token,
@@ -179,7 +179,7 @@ async function handleCallback(url: URL, env: KrogerAccountEnv): Promise<Response
     expiresAt: Date.now() + (t.expires_in ?? 1800) * 1000,
     connectedAt: new Date().toISOString(),
   });
-  return page('Kroger account connected', 'You can close this page and go back to AllergyBuster.');
+  return page('Kroger account connected', 'You can close this page and go back to YourHealthIQ.');
 }
 
 const MAX_CART_ITEMS = 100;

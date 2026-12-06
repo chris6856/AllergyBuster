@@ -18,11 +18,11 @@ export const FALLBACK_PRICES: Record<PlanId, string> = {monthly: '$1.99', yearly
 export const FREE_SCANS = 5;
 export const SCANS_BEFORE_RATING = 3;
 
-export const SUPPORT_EMAIL = 'david.christie@att.net';
+export const SUPPORT_EMAIL = 'info@yourhealthiq.health';
 
-/** Legal pages (required on the subscription paywall). Move to yourhealthiq.health at launch. */
-export const PRIVACY_URL = 'https://allergybusted.com/privacy.html';
-export const TERMS_URL = 'https://allergybusted.com/terms.html';
+/** Legal pages (required on the subscription paywall). */
+export const PRIVACY_URL = 'https://yourhealthiq.health/privacy.html';
+export const TERMS_URL = 'https://yourhealthiq.health/terms.html';
 /** Apple's standard EULA, which App Store subscriptions may use as their Terms of Use. */
 export const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
