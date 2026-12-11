@@ -15,11 +15,13 @@ import {
   addItem,
   createList,
   deleteList,
+  duplicateList,
   ensureDefaultList,
   finishTrip,
   getItems,
   getLists,
   listsContaining,
+  moveList,
   removeItem,
   renameList,
   setChecked,
@@ -72,6 +74,8 @@ export function useListItems(listId: string | null | undefined) {
   });
 }
 
+const originOf = (r: ProductRecord) => (r.ingredientsSource === 'label_photo' ? 'photo' : 'lookup');
+
 /** A mutation that refreshes every pantry/list query when it settles. */
 function useAction<A extends unknown[], R>(fn: (...a: A) => Promise<R>) {
   const qc = useQueryClient();
@@ -86,19 +90,19 @@ function useAction<A extends unknown[], R>(fn: (...a: A) => Promise<R>) {
 export function usePantryActions() {
 
   const decide = useAction(async (record: ProductRecord, status: ApprovalStatus) => {
-    await saveProduct(record);
+    await saveProduct(record, originOf(record));
     await setDecision(record.gtin!, status);
   });
   const confirm = useAction((gtin: string, status: ApprovalStatus) => setDecision(gtin, status));
   const undecide = useAction((gtin: string) => clearDecision(gtin));
   const remove = useAction((gtin: string) => removeProduct(gtin));
   const addToList = useAction(async (record: ProductRecord, listId?: string) => {
-    await saveProduct(record);
+    await saveProduct(record, originOf(record));
     const id = listId ?? (await ensureDefaultList());
     await addItem(id, {gtin: record.gtin, label: productListLabel(record.name, record.brand)});
   });
   /** Refresh a saved product's data from a new scan (may set "recheck needed"). */
-  const refresh = useAction((record: ProductRecord) => saveProduct(record));
+  const refresh = useAction((record: ProductRecord) => saveProduct(record, originOf(record)));
 
   return {decide, confirm, undecide, remove, addToList, refresh};
 }
@@ -110,8 +114,16 @@ export function useListActions() {
     create: useAction((name: string) => createList(name)),
     rename: useAction((id: string, name: string) => renameList(id, name)),
     remove: useAction((id: string) => deleteList(id)),
+    duplicate: useAction((id: string, name: string) => duplicateList(id, name)),
+    move: useAction((id: string, direction: -1 | 1) => moveList(id, direction)),
     addFreeText: useAction((listId: string, label: string) => addItem(listId, {label})),
     addProduct: useAction((listId: string, gtin: string, label: string) => addItem(listId, {gtin, label})),
+    /** Several items at once (voice list building), in order. */
+    addMany: useAction(async (listId: string, items: {gtin?: string | null; label: string; quantity: number}[]) => {
+      for (const it of items) {
+        await addItem(listId, it);
+      }
+    }),
     check: useAction((itemId: string, checked: boolean) => setChecked(itemId, checked)),
     quantity: useAction((itemId: string, qty: number) => setQuantity(itemId, qty)),
     removeItem: useAction((itemId: string) => removeItem(itemId)),

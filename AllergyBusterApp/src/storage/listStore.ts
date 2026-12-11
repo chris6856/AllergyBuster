@@ -1,5 +1,5 @@
 import {ProductCategory} from '../types/product';
-import {ApprovalStatus, ShoppingList, ShoppingListItem} from '../types/pantry';
+import {ApprovalStatus, Fulfilment, ShoppingList, ShoppingListItem} from '../types/pantry';
 import {getDb} from './db';
 import {newId, nowIso} from './ids';
 import {SqlRow} from './sqlTypes';
@@ -46,10 +46,68 @@ export async function deleteList(id: string): Promise<void> {
   await db.execute('DELETE FROM shopping_list WHERE id = ?', [id]);
 }
 
+/**
+ * Copies a list and its items (all unticked) under a new name, placed right
+ * after the original. Returns the new list's id.
+ */
+export async function duplicateList(id: string, name: string): Promise<string> {
+  const trimmed = name.trim();
+  if (!trimmed) {
+    throw new Error('List name is required');
+  }
+  const db = await getDb();
+  const newListId = newId('list');
+  const now = nowIso();
+  await db.transaction(async tx => {
+    const {rows: src} = await tx.execute('SELECT sort_order, store_id, fulfilment FROM shopping_list WHERE id = ?', [id]);
+    if (!src[0]) {
+      throw new Error('List not found');
+    }
+    const order = Number(src[0].sort_order);
+    // Make room directly after the original.
+    await tx.execute('UPDATE shopping_list SET sort_order = sort_order + 1 WHERE sort_order > ?', [order]);
+    await tx.execute(
+      'INSERT INTO shopping_list (id, name, sort_order, created_at, updated_at, store_id, fulfilment) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [newListId, trimmed, order + 1, now, now, src[0].store_id == null ? null : String(src[0].store_id), String(src[0].fulfilment ?? 'in_store')],
+    );
+    const {rows: items} = await tx.execute(
+      'SELECT gtin, label, quantity, sort_order FROM shopping_list_item WHERE list_id = ? ORDER BY sort_order, added_at',
+      [id],
+    );
+    for (const it of items) {
+      await tx.execute(
+        `INSERT INTO shopping_list_item (id, list_id, gtin, label, quantity, checked, sort_order, added_at)
+         VALUES (?, ?, ?, ?, ?, 0, ?, ?)`,
+        [newId('item'), newListId, it.gtin == null ? null : String(it.gtin), String(it.label), Number(it.quantity), Number(it.sort_order), now],
+      );
+    }
+  });
+  return newListId;
+}
+
+/** Moves a list one place earlier (-1) or later (+1) in the list order. */
+export async function moveList(id: string, direction: -1 | 1): Promise<void> {
+  const db = await getDb();
+  await db.transaction(async tx => {
+    const {rows} = await tx.execute('SELECT id FROM shopping_list ORDER BY sort_order, created_at');
+    const ids = rows.map(r => String(r.id));
+    const i = ids.indexOf(id);
+    const j = i + direction;
+    if (i < 0 || j < 0 || j >= ids.length) {
+      return;
+    }
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    // Renumber all lists so the order is always 0..n-1 (also repairs ties).
+    for (let k = 0; k < ids.length; k++) {
+      await tx.execute('UPDATE shopping_list SET sort_order = ? WHERE id = ?', [k, ids[k]]);
+    }
+  });
+}
+
 export async function getLists(): Promise<ShoppingList[]> {
   const db = await getDb();
   const {rows} = await db.execute(
-    `SELECT l.id, l.name,
+    `SELECT l.id, l.name, l.store_id, l.fulfilment,
             COUNT(i.id) AS item_count,
             COALESCE(SUM(CASE WHEN i.checked = 0 THEN 1 ELSE 0 END), 0) AS unchecked_count
      FROM shopping_list l
@@ -62,6 +120,8 @@ export async function getLists(): Promise<ShoppingList[]> {
     name: String(r.name),
     itemCount: Number(r.item_count),
     uncheckedCount: Number(r.unchecked_count),
+    storeId: r.store_id == null ? null : String(r.store_id),
+    fulfilment: (['in_store', 'pickup', 'delivery'].includes(String(r.fulfilment)) ? String(r.fulfilment) : 'in_store') as Fulfilment,
   }));
 }
 
@@ -76,6 +136,15 @@ function toItem(r: SqlRow): ShoppingListItem {
     approvalStatus: r.status ? (String(r.status) as ApprovalStatus) : null,
     recheckNeeded: r.status != null && r.approved_hash !== r.latest_hash,
     category: r.category ? (String(r.category) as ProductCategory) : null,
+    recall: r.recall_id
+      ? {
+          id: String(r.recall_id),
+          classification: String(r.recall_class),
+          status: String(r.recall_status),
+          reason: String(r.recall_reason),
+          reportDate: r.recall_date == null ? null : String(r.recall_date),
+        }
+      : null,
   };
 }
 
@@ -85,12 +154,17 @@ export async function getItems(listId: string): Promise<ShoppingListItem[]> {
   const {rows} = await db.execute(
     `SELECT i.id, i.list_id, i.gtin, i.label, i.quantity, i.checked,
             p.category, a.status,
+            rc.id AS recall_id, rc.classification AS recall_class, rc.status AS recall_status,
+            rc.reason AS recall_reason, rc.report_date AS recall_date,
             sa.content_hash AS approved_hash,
             (SELECT content_hash FROM product_snapshot WHERE gtin = i.gtin ORDER BY id DESC LIMIT 1) AS latest_hash
      FROM shopping_list_item i
      LEFT JOIN product p ON p.gtin = i.gtin
      LEFT JOIN product_approval a ON a.gtin = i.gtin
      LEFT JOIN product_snapshot sa ON sa.id = a.snapshot_id
+     LEFT JOIN recall rc ON rc.id = (
+       SELECT g.recall_id FROM recall_gtin g JOIN recall r2 ON r2.id = g.recall_id
+       WHERE g.gtin = i.gtin ORDER BY r2.report_date DESC LIMIT 1)
      WHERE i.list_id = ?
      ORDER BY i.checked, i.sort_order, i.added_at`,
     [listId],
@@ -160,13 +234,79 @@ export async function removeItem(itemId: string): Promise<void> {
 }
 
 /** After a shopping trip: remove ticked items, or untick them for reuse. */
-export async function finishTrip(listId: string, mode: 'remove' | 'reset'): Promise<void> {
+/** Key that identifies "the same thing" across trips: gtin, else normalised label. */
+export function purchaseItemKey(gtin: string | null, label: string): string {
+  return gtin ? gtin : `label:${label.trim().toLowerCase().replace(/\s+/g, ' ')}`;
+}
+
+/**
+ * After a shopping trip: record the ticked items as purchases (2.0 M16
+ * purchase history), then remove them or untick them for reuse.
+ */
+export async function finishTrip(listId: string, mode: 'remove' | 'reset'): Promise<number> {
   const db = await getDb();
-  if (mode === 'remove') {
-    await db.execute('DELETE FROM shopping_list_item WHERE list_id = ? AND checked = 1', [listId]);
-  } else {
-    await db.execute('UPDATE shopping_list_item SET checked = 0 WHERE list_id = ?', [listId]);
-  }
+  let recorded = 0;
+  await db.transaction(async tx => {
+    const {rows} = await tx.execute(
+      'SELECT gtin, label, quantity FROM shopping_list_item WHERE list_id = ? AND checked = 1',
+      [listId],
+    );
+    const at = nowIso();
+    for (const r of rows) {
+      const gtin = r.gtin == null ? null : String(r.gtin);
+      const label = String(r.label);
+      await tx.execute(
+        `INSERT INTO purchase_event (id, item_key, gtin, label, quantity, list_id, purchased_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [newId('buy'), purchaseItemKey(gtin, label), gtin, label, Number(r.quantity), listId, at],
+      );
+      recorded++;
+    }
+    if (mode === 'remove') {
+      await tx.execute('DELETE FROM shopping_list_item WHERE list_id = ? AND checked = 1', [listId]);
+    } else {
+      await tx.execute('UPDATE shopping_list_item SET checked = 0 WHERE list_id = ?', [listId]);
+    }
+  });
+  return recorded;
+}
+
+export interface PurchaseEvent {
+  itemKey: string;
+  gtin: string | null;
+  label: string;
+  quantity: number;
+  purchasedAt: string;
+}
+
+/** Purchase history, newest first (optionally for one item). */
+export async function getPurchaseHistory(itemKey?: string): Promise<PurchaseEvent[]> {
+  const db = await getDb();
+  const {rows} = await db.execute(
+    `SELECT item_key, gtin, label, quantity, purchased_at FROM purchase_event
+     ${itemKey ? 'WHERE item_key = ?' : ''} ORDER BY purchased_at DESC`,
+    itemKey ? [itemKey] : [],
+  );
+  return rows.map(r => ({
+    itemKey: String(r.item_key),
+    gtin: r.gtin == null ? null : String(r.gtin),
+    label: String(r.label),
+    quantity: Number(r.quantity),
+    purchasedAt: String(r.purchased_at),
+  }));
+}
+
+/** Which saved store a list is for, and how it will be shopped (M13/M15). */
+export async function setListStore(listId: string, storeId: string | null, fulfilment: Fulfilment): Promise<void> {
+  const db = await getDb();
+  await db.execute('UPDATE shopping_list SET store_id = ?, fulfilment = ?, updated_at = ? WHERE id = ?', [storeId, fulfilment, nowIso(), listId]);
+}
+
+/** Purchase keys of everything still to buy on any list (for the Shopping Advisor). */
+export async function openItemKeys(): Promise<Set<string>> {
+  const db = await getDb();
+  const {rows} = await db.execute('SELECT gtin, label FROM shopping_list_item WHERE checked = 0');
+  return new Set(rows.map(r => purchaseItemKey(r.gtin == null ? null : String(r.gtin), String(r.label))));
 }
 
 /** Lists that contain a product (to show "On your list" on the product screen). */

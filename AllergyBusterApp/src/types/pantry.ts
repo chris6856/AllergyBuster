@@ -30,11 +30,31 @@ export interface SavedProduct {
   updatedAt: string;
 }
 
+export type Fulfilment = 'in_store' | 'pickup' | 'delivery';
+
+export const FULFILMENT_LABELS: Record<Fulfilment, string> = {
+  in_store: 'In store',
+  pickup: 'Pickup',
+  delivery: 'Delivery',
+};
+
 export interface ShoppingList {
   id: string;
   name: string;
   itemCount: number;
   uncheckedCount: number;
+  /** The saved store this list is for (M15), if any. */
+  storeId: string | null;
+  fulfilment: Fulfilment;
+}
+
+/** A retailer location the user saved (M15). */
+export interface Store {
+  id: string;
+  retailer: 'kroger';
+  locationId: string;
+  name: string;
+  address: string;
 }
 
 export interface ShoppingListItem {
@@ -48,4 +68,14 @@ export interface ShoppingListItem {
   approvalStatus: ApprovalStatus | null;
   recheckNeeded: boolean;
   category: ProductCategory | null;
+  /** Latest FDA recall naming this exact barcode, if any. */
+  recall: ItemRecall | null;
+}
+
+export interface ItemRecall {
+  id: string;
+  classification: string;
+  status: string;
+  reason: string;
+  reportDate: string | null;
 }

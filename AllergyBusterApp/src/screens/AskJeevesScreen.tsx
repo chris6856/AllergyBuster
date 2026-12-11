@@ -28,7 +28,7 @@ const INITIAL_MESSAGE: Message = {
   id: 'welcome',
   role: 'assistant',
   content:
-    "Hello! I'm Jeeves, your AllergyBuster assistant. I can help you understand food allergies, explain how to use the app, or look up information about ingredients and restaurants. What can I help you with?",
+    "Hello! I'm Jeeves, your YourHealthIQ assistant. I can help you understand food allergies, explain how to use the app, or look up information about ingredients and restaurants. What can I help you with?",
 };
 
 export function AskJeevesScreen() {
@@ -129,7 +129,7 @@ export function AskJeevesScreen() {
       {/* Header */}
       <View style={[styles.header, {paddingTop: insets.top + spacing.md}]}>
         <Text style={styles.headerTitle}>🎩 Ask Jeeves</Text>
-        <Text style={styles.headerSubtitle}>Your AllergyBuster Assistant</Text>
+        <Text style={styles.headerSubtitle}>Your YourHealthIQ Assistant</Text>
       </View>
 
       {/* Disclaimer */}

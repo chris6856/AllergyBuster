@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Share an idea or finding with YourHealthIQ</title>
+  <meta name="description" content="Help shape YourHealthIQ: suggest features, share what you've found in products, report wrong product information, or ask for your store.">
+  <link rel="canonical" href="https://yourhealthiq.health/ideas.html">
+  <meta name="theme-color" content="#2e7d32">
+  <link rel="icon" href="assets/favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main">
+      <a class="brand" href="index.html"><img src="assets/logo-heart-128.png" alt="" width="36" height="36"><span>YourHealth<span class="iq">IQ</span></span></a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">☰</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="how-it-works.html">How it works</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="ideas.html" aria-current="page">Share an idea</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a class="nav-cta" href="#get-the-app">Get the app</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">Help shape YourHealthIQ</span>
+        <h1>Share an idea or a finding</h1>
+        <p class="lead">Spotted wood pulp in your shredded cheese? Want your store added? Have an idea that would make shopping easier? Tell us. Your ideas and findings decide what we build next.</p>
+      </div>
+    </section>
+
+    <section style="padding-top:16px">
+      <div class="container">
+        <h2>What we're exploring</h2>
+        <p class="lead">Tap <strong>I want this</strong> on anything you'd use. Your picks are added to the form below.</p>
+        <div class="roadmap">
+          <div class="road-item"><div><strong>More stores</strong><p>Prices, sales and carts beyond Kroger family stores.</p></div><button type="button" class="btn btn-ghost want" data-feature="More stores" aria-pressed="false">I want this</button></div>
+          <div class="road-item"><div><strong>Compare a list across stores</strong><p>See which store is cheapest for your whole list.</p></div><button type="button" class="btn btn-ghost want" data-feature="Compare a list across stores" aria-pressed="false">I want this</button></div>
+          <div class="road-item"><div><strong>Family profiles</strong><p>Separate allergens and preferences for each person, checked on every scan.</p></div><button type="button" class="btn btn-ghost want" data-feature="Family profiles" aria-pressed="false">I want this</button></div>
+          <div class="road-item"><div><strong>What's on sale for me</strong><p>Browse this week's sales that fit your allergens and preferences.</p></div><button type="button" class="btn btn-ghost want" data-feature="What's on sale for me" aria-pressed="false">I want this</button></div>
+          <div class="road-item"><div><strong>Hold-to-talk lists</strong><p>Press and speak to add items, without the keyboard.</p></div><button type="button" class="btn btn-ghost want" data-feature="Hold-to-talk lists" aria-pressed="false">I want this</button></div>
+          <div class="road-item"><div><strong>Loyalty card barcode</strong><p>Show your store card as a scannable barcode at checkout.</p></div><button type="button" class="btn btn-ghost want" data-feature="Loyalty card barcode" aria-pressed="false">I want this</button></div>
+          <div class="road-item"><div><strong>More hazard lists</strong><p>Including the EPA's PFAS ("forever chemicals") data.</p></div><button type="button" class="btn btn-ghost want" data-feature="More hazard lists (PFAS)" aria-pressed="false">I want this</button></div>
+          <div class="road-item"><div><strong>Meal and recipe checks</strong><p>Check a whole recipe's ingredients against your allergens.</p></div><button type="button" class="btn btn-ghost want" data-feature="Meal and recipe checks" aria-pressed="false">I want this</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container" style="max-width:860px">
+        <h2>Tell us</h2>
+        <form class="card form" id="idea-form" novalidate>
+          <fieldset style="border:0;padding:0;margin:0">
+            <legend style="font-weight:800;margin-bottom:8px">What would you like to share?</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="topic" value="idea" required checked><span>💡 An idea<em>A feature or improvement</em></span></label>
+              <label class="choice"><input type="radio" name="topic" value="finding"><span>🔎 A finding<em>Something you found in a product</em></span></label>
+              <label class="choice"><input type="radio" name="topic" value="data-correction"><span>✏️ A correction<em>Wrong or missing product info</em></span></label>
+              <label class="choice"><input type="radio" name="topic" value="store-request"><span>🏬 My store<em>A store you'd like added</em></span></label>
+            </div>
+          </fieldset>
+          <input type="hidden" name="wants">
+          <div>
+            <label for="i-product">Product name or barcode <span class="optional">(optional)</span></label>
+            <input id="i-product" name="product" maxlength="160" placeholder="e.g. Shredded Mild Cheddar, 046100400517">
+          </div>
+          <div>
+            <label for="i-message">Your idea or finding</label>
+            <textarea id="i-message" name="message" required maxlength="4000" placeholder="What did you find, or what would help you?"></textarea>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="i-first">First name</label>
+              <input id="i-first" name="firstName" autocomplete="given-name" required maxlength="60">
+            </div>
+            <div>
+              <label for="i-email">Email</label>
+              <input id="i-email" name="email" type="email" autocomplete="email" required maxlength="120">
+            </div>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label for="i-website">Website</label>
+            <input id="i-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <button class="btn btn-accent" type="submit">Send it</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+          <p class="fine">We use your email only to follow up on what you sent. We don't publish your name. See our <a href="privacy.html">privacy policy</a>.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">YourHealthIQ</div>
+          <p>Know what's in what you buy. Scan, understand, and shop from a list you trust.</p>
+        </div>
+        <div>
+          <ul>
+            <li><a href="how-it-works.html">How it works</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="ideas.html">Share an idea</a></li>
+            <li><a href="contact.html">Contact us</a></li>
+          </ul>
+        </div>
+        <div>
+          <ul>
+            <li><a href="privacy.html">Privacy policy</a></li>
+            <li><a href="terms.html">Terms of use</a></li>
+            <li><a href="mailto:info@yourhealthiq.health">info@yourhealthiq.health</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">© <span id="year">2026</span> YourHealthIQ. General information only, not medical advice.</div>
+    </div>
+  </footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>

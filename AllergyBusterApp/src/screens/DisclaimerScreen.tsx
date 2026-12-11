@@ -12,7 +12,7 @@ import {spacing} from '../constants/theme';
 import {RootNavigationProp} from '../navigation/navigationTypes';
 import {ONBOARDING_VERSION} from './OnboardingScreen';
 
-const splashHero = require('../assets/splash-hero.png');
+const logoHero = require('../assets/logo-hero.png');
 
 export function DisclaimerScreen() {
   const navigation = useNavigation<RootNavigationProp>();
@@ -55,26 +55,26 @@ export function DisclaimerScreen() {
     <View style={styles.container}>
       {/* Green top section */}
       <View style={styles.top}>
-        <Text style={styles.appName}>AllergyBuster</Text>
+        <Text style={styles.appName}>YourHealthIQ</Text>
         <Text style={styles.tagline}>What can we look up for you today?</Text>
       </View>
 
       {/* Hero image */}
       <ImageBackground
-        source={splashHero}
+        source={logoHero}
         style={styles.hero}
         resizeMode="contain"
-        accessibilityLabel="AllergyBuster superhero mascot"
+        accessibilityLabel="YourHealthIQ logo"
       />
 
       {/* Welcome message + disclaimer */}
       <View style={styles.bottom}>
         <Text style={styles.welcome}>
-          Welcome to AllergyBuster — here to help keep you safe.
+          Welcome to YourHealthIQ — here to help keep you safe.
         </Text>
 
         <Text style={styles.disclaimer}>
-          AllergyBuster provides general information about allergens and
+          YourHealthIQ provides general information about allergens and
           ingredients in foods, personal care and household products. It is
           not medical advice and does not certify any product as safe. Always
           verify on the package label or with restaurant staff, and consult

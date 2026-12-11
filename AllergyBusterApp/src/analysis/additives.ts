@@ -1,6 +1,8 @@
 import additivesData from '../data/additives.json';
 import {ProductRecord} from '../types/product';
 import {Finding, InsightSection, worstLevel} from './types';
+import {ADDITIVE_NOTES} from './additiveNotes';
+import {productAdditives} from './additiveDetect';
 
 interface AdditiveInfo {
   name: string;
@@ -39,8 +41,11 @@ const RISK_TEXT: Record<string, string> = {
 /** Ingredient & Additive Insights for food. */
 export function analyzeAdditives(p: ProductRecord): InsightSection {
   const base = {id: 'additives' as const, title: 'Additives'};
+  // Database tags plus additives named in the ingredient text (label photos
+  // and Kroger-only records have no tags), most specific code only.
+  const codes = productAdditives(p.additives, p.ingredientsText);
 
-  if (!p.completeness.hasIngredients && p.additives.length === 0) {
+  if (!p.completeness.hasIngredients && codes.length === 0) {
     return {
       ...base,
       summary: 'No ingredient list to check.',
@@ -49,7 +54,7 @@ export function analyzeAdditives(p: ProductRecord): InsightSection {
       findings: [],
     };
   }
-  if (p.additives.length === 0) {
+  if (codes.length === 0) {
     return {
       ...base,
       summary: 'No additives identified in the listing.',
@@ -61,7 +66,7 @@ export function analyzeAdditives(p: ProductRecord): InsightSection {
 
   const findings: Finding[] = [];
   let unknown = 0;
-  for (const code of p.additives) {
+  for (const code of codes) {
     const info = lookupAdditive(code);
     if (!info) {
       unknown++;
@@ -70,7 +75,9 @@ export function analyzeAdditives(p: ProductRecord): InsightSection {
     const classes = (info.classes ?? []).map(classLabel);
     const risk = info.efsa?.overexposureRisk;
     const riskText = risk ? RISK_TEXT[risk] : undefined;
+    const note = ADDITIVE_NOTES[code.toLowerCase()];
     const detailParts = [
+      note,
       classes.length ? `Used as: ${classes.join(', ')}.` : undefined,
       riskText,
       info.efsa && !riskText ? `Evaluated by EFSA${info.efsa.date ? ` (${info.efsa.date.slice(0, 4)})` : ''}.` : undefined,
@@ -82,14 +89,16 @@ export function analyzeAdditives(p: ProductRecord): InsightSection {
       detail: detailParts.join(' '),
       source: info.efsa?.url
         ? {name: 'EFSA evaluation', url: info.efsa.url, date: info.efsa.date ?? undefined}
-        : {name: DATA.meta.source, url: DATA.meta.sourceUrl},
+        : // No link: the taxonomy URL is a raw JSON file, and OFF's per-additive
+          // pages now require an account (found in TestFlight 2.0.0 (44)).
+          {name: 'Open Food Facts additives data'},
     });
   }
   // Flagged additives first, then alphabetical by E-number.
   findings.sort((a, b) => (a.level === b.level ? a.title.localeCompare(b.title) : a.level === 'caution' ? -1 : 1));
 
   const flagged = findings.filter(f => f.level === 'caution').length;
-  const total = p.additives.length;
+  const total = codes.length;
   const summary = flagged
     ? `${total} additive${total === 1 ? '' : 's'}, ${flagged} with an EFSA intake concern`
     : `${total} additive${total === 1 ? '' : 's'} explained`;

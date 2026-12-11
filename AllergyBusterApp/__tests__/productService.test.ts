@@ -1,4 +1,4 @@
-import {getProductByBarcodeDirect as getProductByBarcode} from '../src/services/productService';
+import {getProductByBarcodeDirect as getProductByBarcode, searchProducts} from '../src/services/productService';
 import * as off from '../src/services/openFoodFacts';
 import * as edamam from '../src/services/edamam';
 import {ProductRecord} from '../src/types/product';
@@ -84,5 +84,27 @@ describe('getProductByBarcodeDirect fallback', () => {
     mockOff.mockResolvedValue(null);
     mockEdamam.mockResolvedValue(null);
     expect(await getProductByBarcode('1')).toBeNull();
+  });
+});
+
+describe('product text search fallbacks', () => {
+  const offSearch = off.searchProducts as jest.MockedFunction<typeof off.searchProducts>;
+  const sal = off.searchalicious as jest.MockedFunction<typeof off.searchalicious>;
+  const edamamSearch = edamam.searchProducts as jest.MockedFunction<typeof edamam.searchProducts>;
+  beforeEach(() => jest.clearAllMocks());
+
+  it('uses Search-a-licious when the classic search returns nothing (e.g. its account page)', async () => {
+    offSearch.mockResolvedValue([]);
+    sal.mockResolvedValue([record('openfoodfacts', true)]);
+    expect(await searchProducts('cheddar')).toHaveLength(1);
+    expect(sal).toHaveBeenCalledWith('cheddar', 20);
+    expect(edamamSearch).not.toHaveBeenCalled();
+  });
+
+  it('falls back to Edamam when both Open Food Facts searches fail', async () => {
+    offSearch.mockRejectedValue(new Error('html'));
+    sal.mockRejectedValue(new Error('down'));
+    edamamSearch.mockResolvedValue([record('edamam', true)]);
+    expect((await searchProducts('cheddar'))[0].source).toBe('edamam');
   });
 });

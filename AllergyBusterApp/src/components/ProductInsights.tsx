@@ -4,6 +4,9 @@ import {MainTabNavigationProp} from '../navigation/navigationTypes';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {ProductRecord, ProductCategory, SOURCE_LABELS} from '../types/product';
 import {analyzeProduct} from '../analysis';
+import {analyzeMedicines, labelTextFromDrugFactsPhoto, labelTextFromDrugLabel} from '../analysis/medicines';
+import {useMedicines} from '../hooks/useMedicines';
+import {useDrugLabel} from '../hooks/useDrugLabel';
 import {useAllergyProfile} from '../providers/AllergyProfileProvider';
 import {usePreferences} from '../providers/PreferencesProvider';
 import {usePantryActions, useSavedProduct} from '../hooks/usePantry';
@@ -14,6 +17,11 @@ import {displayProductName} from '../utils/productRecord';
 import {InsightSectionCard} from './InsightSectionCard';
 import {AllergenList} from './AllergenList';
 import {DecisionBar} from './DecisionBar';
+import {GlanceBar} from './GlanceBar';
+import {AlternativesCard} from './AlternativesCard';
+import {computeGlance} from '../analysis/glance';
+import {useQuery} from '@tanstack/react-query';
+import {recallsForGtin} from '../storage/recallStore';
 
 const CATEGORY_LABELS: Record<ProductCategory, string> = {
   food: 'Food & beverage',
@@ -47,10 +55,34 @@ export function ProductInsights({record, refreshSaved = false}: {record: Product
   }, [refreshSaved, saved, record, refresh]);
 
   const hasData = hasIngredientData(record);
-  const analysis = useMemo(
-    () => analyzeProduct(record, profile.allergens, preferences),
-    [record, profile.allergens, preferences],
-  );
+  const {data: medicines = []} = useMedicines();
+  const {data: drugLabel} = useDrugLabel(record.gtin, medicines.length > 0);
+
+  const analysis = useMemo(() => {
+    const base = analyzeProduct(record, profile.allergens, preferences, {labelText: record.labelText});
+    // Medicine Check (2.0 M19): FDA label for the barcode, or a photographed
+    // Drug Facts panel. Shown right after the first section.
+    const label = drugLabel
+      ? labelTextFromDrugLabel(drugLabel)
+      : record.labelText
+        ? labelTextFromDrugFactsPhoto(record.labelText)
+        : null;
+    const med = analyzeMedicines(label, medicines);
+    if (!med) {
+      return base;
+    }
+    const [first, ...rest] = base.sections;
+    return {sections: [first, med, ...rest]};
+  }, [record, profile.allergens, preferences, drugLabel, medicines]);
+
+  // FDA recalls naming this exact barcode (downloaded daily; on the device).
+  const {data: recalls = []} = useQuery({
+    queryKey: ['lists', 'recallsFor', record.gtin],
+    queryFn: () => recallsForGtin(record.gtin!),
+    enabled: !!record.gtin,
+  });
+  const glance = useMemo(() => computeGlance(record, analysis.sections, {recalls}), [record, analysis, recalls]);
+  const showAlternatives = record.category === 'food' && hasData && (glance.level === 'red' || glance.level === 'amber');
 
   return (
     <View>
@@ -59,6 +91,17 @@ export function ProductInsights({record, refreshSaved = false}: {record: Product
         <Text style={styles.category}>{CATEGORY_LABELS[record.category]}</Text>
         {record.category === 'household' ? <Text style={styles.beta}>Beta</Text> : null}
       </View>
+
+      <GlanceBar glance={glance} />
+
+      {record.ingredientsSource === 'label_photo' ? (
+        <View style={styles.photoNote}>
+          <Text style={styles.photoNoteText}>
+            📸 Ingredients from your label photo. Text recognition can misread small print, so
+            compare with the package if something looks off.
+          </Text>
+        </View>
+      ) : null}
 
       {/* Recognised, but no ingredient data in any database we search. */}
       {!hasData ? (
@@ -71,7 +114,7 @@ export function ProductInsights({record, refreshSaved = false}: {record: Product
           </Text>
           <TouchableOpacity
             style={styles.labelPromptButton}
-            onPress={() => navigation.navigate('ScanTab', {screen: 'PhotoCapture'})}
+            onPress={() => navigation.navigate('ScanTab', {screen: 'PhotoCapture', params: {forProduct: record}})}
             accessibilityRole="button"
             accessibilityLabel="Scan the ingredient label">
             <Text style={styles.labelPromptButtonText}>📸  Scan the Label</Text>
@@ -104,11 +147,13 @@ export function ProductInsights({record, refreshSaved = false}: {record: Product
         </TouchableOpacity>
       ) : null}
 
+      {showAlternatives ? <AlternativesCard record={record} profileKeys={profile.allergens} /> : null}
+
       <DecisionBar record={record} />
 
       <Text style={styles.footer}>
         Information from {SOURCE_LABELS[record.source]}, a community or third-party database that
-        can be incomplete or out of date. AllergyBuster explains the available evidence; it
+        can be incomplete or out of date. YourHealthIQ explains the available evidence; it
         doesn't certify products as safe. Always read the package label.
       </Text>
     </View>
@@ -129,6 +174,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   sections: {paddingTop: spacing.md},
+  photoNote: {backgroundColor: '#E8F5E9', marginHorizontal: spacing.md, marginTop: spacing.md, borderRadius: borderRadius.md, padding: spacing.sm},
+  photoNoteText: {fontSize: fontSizes.sm, color: colors.textPrimary, lineHeight: 18},
   labelPrompt: {backgroundColor: '#E8F5E9', borderWidth: 1, borderColor: colors.primary, marginHorizontal: spacing.md, marginTop: spacing.md, borderRadius: borderRadius.lg, padding: spacing.md},
   labelPromptTitle: {fontSize: fontSizes.lg, fontWeight: '800', color: colors.primary},
   labelPromptText: {fontSize: fontSizes.sm, color: colors.textPrimary, lineHeight: 18, marginTop: spacing.xs},

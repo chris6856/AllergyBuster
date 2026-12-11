@@ -11,7 +11,31 @@ import {PurchaseProvider} from './src/providers/PurchaseProvider';
 import {ScanCountProvider} from './src/providers/ScanCountProvider';
 import {AllergyProfileProvider} from './src/providers/AllergyProfileProvider';
 import {PreferencesProvider} from './src/providers/PreferencesProvider';
-import {scheduleWeeklyReminders} from './src/services/notificationService';
+import {notifyIngredientChanges, notifyRecalls, scheduleWeeklyReminders} from './src/services/notificationService';
+import {syncRecalls} from './src/services/recallSync';
+import {runWeeklyRecheck} from './src/services/savedRecheck';
+import {consumeSkipHomeReset} from './src/navigation/resetGuard';
+
+/**
+ * Background monitoring: the daily recall check, then the weekly recheck of
+ * saved products. Each is a no-op until it's due; failures retry next time.
+ */
+let monitoring = false;
+function runMonitoring() {
+  if (monitoring) {
+    return;
+  }
+  monitoring = true;
+  syncRecalls(notifyRecalls)
+    .catch(() => {})
+    .then(() => runWeeklyRecheck(notifyIngredientChanges))
+    .catch(() => {})
+    .then(() => {
+      queryClient.invalidateQueries({queryKey: ['lists']});
+      queryClient.invalidateQueries({queryKey: ['pantry']});
+      monitoring = false;
+    });
+}
 
 export default function App() {
   const navigationRef = useNavigationContainerRef();
@@ -26,6 +50,7 @@ export default function App() {
     // Reschedule silently on every launch — no-op if permission not granted.
     // Keeps reminders alive after reinstalls or OS notification resets.
     scheduleWeeklyReminders().catch(() => {});
+    runMonitoring();
   }, []);
 
   useEffect(() => {
@@ -34,6 +59,10 @@ export default function App() {
         wasInBackground.current = true;
       } else if (nextAppState === 'active' && wasInBackground.current) {
         wasInBackground.current = false;
+        runMonitoring();
+        if (consumeSkipHomeReset()) {
+          return; // e.g. back from Kroger sign-in: stay where the user was
+        }
         navigationRef.current?.resetRoot({
           index: 0,
           routes: [

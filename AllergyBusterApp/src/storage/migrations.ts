@@ -84,6 +84,83 @@ export const MIGRATIONS: string[][] = [
        updated_at  TEXT NOT NULL
      )`,
   ],
+
+  // 3: purchase history (2.0 M16), recorded when a shopping trip is
+  // finished. Feeds the Shopping Advisor's replenishment suggestions.
+  // item_key: the gtin for saved products, otherwise "label:<normalised
+  // label>" so free-text items like "milk" are tracked too. On device only.
+  [
+    `CREATE TABLE purchase_event (
+       id            TEXT PRIMARY KEY,
+       item_key      TEXT NOT NULL,
+       gtin          TEXT,
+       label         TEXT NOT NULL,
+       quantity      INTEGER NOT NULL DEFAULT 1,
+       list_id       TEXT,
+       purchased_at  TEXT NOT NULL
+     )`,
+    'CREATE INDEX idx_purchase_item ON purchase_event (item_key, purchased_at)',
+  ],
+
+  // 4: My Medicines (2.0 M19). Health data: on this device only. rxcui is
+  // the RxNorm concept the user confirmed (null = not recognised, so no
+  // interaction checks are possible). Ingredients and drug classes (FDA
+  // Established Pharmacologic Class) are cached for offline checks.
+  [
+    `CREATE TABLE medicine (
+       id                TEXT PRIMARY KEY,
+       entered_name      TEXT NOT NULL,
+       display_name      TEXT NOT NULL,
+       rxcui             TEXT,
+       ingredients_json  TEXT NOT NULL DEFAULT '[]',
+       classes_json      TEXT NOT NULL DEFAULT '[]',
+       added_at          TEXT NOT NULL
+     )`,
+  ],
+
+  // 5: FDA recalls (openFDA food/drug enforcement), downloaded to the device
+  // and matched by exact barcode against shopping list items. Only recalls
+  // that name a valid barcode or NDC are stored. recall_notice records which
+  // matches the user has been notified about.
+  [
+    `CREATE TABLE recall (
+       id              TEXT PRIMARY KEY,
+       source          TEXT NOT NULL,
+       product         TEXT NOT NULL,
+       firm            TEXT NOT NULL,
+       reason          TEXT NOT NULL,
+       classification  TEXT NOT NULL,
+       status          TEXT NOT NULL,
+       report_date     TEXT
+     )`,
+    `CREATE TABLE recall_gtin (
+       gtin       TEXT NOT NULL,
+       recall_id  TEXT NOT NULL REFERENCES recall(id) ON DELETE CASCADE,
+       PRIMARY KEY (gtin, recall_id)
+     )`,
+    `CREATE TABLE recall_notice (
+       recall_id    TEXT NOT NULL,
+       gtin         TEXT NOT NULL,
+       notified_at  TEXT NOT NULL,
+       PRIMARY KEY (recall_id, gtin)
+     )`,
+  ],
+
+  // 6: stores (2.0 M15) and per-list store + fulfilment (M13). A store is a
+  // retailer location the user saved (Kroger first). On device only.
+  [
+    `CREATE TABLE store (
+       id            TEXT PRIMARY KEY,
+       retailer      TEXT NOT NULL,
+       location_id   TEXT NOT NULL,
+       name          TEXT NOT NULL,
+       address       TEXT NOT NULL DEFAULT '',
+       sort_order    INTEGER NOT NULL DEFAULT 0,
+       added_at      TEXT NOT NULL
+     )`,
+    'ALTER TABLE shopping_list ADD COLUMN store_id TEXT REFERENCES store(id) ON DELETE SET NULL',
+    "ALTER TABLE shopping_list ADD COLUMN fulfilment TEXT NOT NULL DEFAULT 'in_store'",
+  ],
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

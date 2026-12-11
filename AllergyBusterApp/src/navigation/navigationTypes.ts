@@ -2,15 +2,17 @@ import {NativeStackNavigationProp, NativeStackScreenProps} from '@react-navigati
 import {BottomTabNavigationProp, BottomTabScreenProps} from '@react-navigation/bottom-tabs';
 import {CompositeNavigationProp, CompositeScreenProps, NavigatorScreenParams} from '@react-navigation/native';
 import {Restaurant} from '../types/restaurant';
+import {ProductRecord} from '../types/product';
 
 // --- Stack param lists ---
 
 // The Scan tab holds barcode, label photo and search (incl. restaurants).
 export type ScanStackParamList = {
   BarcodeScan: undefined;
-  ScanResult: {barcode?: string; productId?: string};
-  PhotoCapture: undefined;
-  PhotoResult: {rawOcrText: string};
+  ScanResult: {barcode?: string; productId?: string; browsing?: boolean};
+  // forProduct: a recognised product whose label is being photographed (2.0 M9).
+  PhotoCapture: {forProduct?: ProductRecord} | undefined;
+  PhotoResult: {rawOcrText: string; forProduct?: ProductRecord};
   TextSearch: {initialQuery?: string; initialMode?: 'products' | 'restaurants'};
   SearchResult: {query: string; mode: 'products' | 'restaurants'; location?: string; coords?: {lat: number; lng: number}};
   RestaurantDetail: {restaurant: Restaurant};
@@ -27,6 +29,7 @@ export type ProductsStackParamList = {
 
 export type ListStackParamList = {
   ShoppingList: {listId?: string} | undefined;
+  ScanToList: {listId: string; listName: string};
 };
 
 // --- Tab param list ---
@@ -47,6 +50,9 @@ export type RootStackParamList = {
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   AllergyProfile: undefined;
   Preferences: undefined;
+  MyMedicines: undefined;
+  MyStores: undefined;
+  Paywall: undefined;
 };
 
 // --- Typed navigation props ---

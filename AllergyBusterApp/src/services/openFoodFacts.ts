@@ -161,3 +161,41 @@ export async function searchProducts(query: string): Promise<ProductRecord[]> {
     normalize(p, p.code ?? p._id ?? p.id ?? query),
   );
 }
+
+/**
+ * Open Food Facts' Search-a-licious API. The classic /cgi/search.pl now
+ * often answers anonymous apps with an "account required" page (seen
+ * 2026-12-04). Search-a-licious returns fewer fields: no allergen,
+ * traces or additive tags, so callers must not treat its records as
+ * complete for allergens (allergens are only found from the text).
+ */
+const SEARCHALICIOUS_URL = 'https://search.openfoodfacts.org/search';
+const SAL_FIELDS = 'code,product_name,brands,ingredients_text,nova_group,categories_tags,image_url,labels_tags,product_type,completeness';
+
+type SalHit = Omit<OFFProduct, 'brands' | 'ingredients_text'> & {brands?: string | string[]; ingredients_text?: unknown};
+
+function fromSal(h: SalHit): ProductRecord | null {
+  if (!h.code) {
+    return null;
+  }
+  const brands = Array.isArray(h.brands) ? h.brands.map(b => b.replace(/^[a-z]{2}:/, '')).join(', ') : h.brands;
+  const ingredients = typeof h.ingredients_text === 'string' ? h.ingredients_text : undefined;
+  return normalize({...h, brands, ingredients_text: ingredients}, h.code);
+}
+
+export async function searchalicious(q: string, pageSize = 40, sortByPopularity = false): Promise<ProductRecord[]> {
+  const response = await offClient.get<{hits?: SalHit[]}>(SEARCHALICIOUS_URL, {
+    params: {q, page_size: pageSize, fields: SAL_FIELDS, ...(sortByPopularity ? {sort_by: '-unique_scans_n'} : {})},
+    timeout: 20000,
+  });
+  return (response.data?.hits ?? []).map(fromSal).filter((p): p is ProductRecord => p !== null);
+}
+
+/**
+ * Popular U.S. products in one Open Food Facts category (for "Simpler
+ * alternatives"). Records lack allergen tags: re-fetch before trusting them.
+ */
+export async function searchCategory(categoryTag: string, pageSize = 40): Promise<ProductRecord[]> {
+  const tag = categoryTag.replace(/"/g, '');
+  return searchalicious(`categories:"${tag}" AND countries:"en:united-states"`, pageSize, true);
+}

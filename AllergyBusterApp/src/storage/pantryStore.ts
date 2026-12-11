@@ -1,6 +1,8 @@
 import {ProductCategory, ProductRecord} from '../types/product';
 import {ApprovalStatus, SavedProduct, SnapshotOrigin} from '../types/pantry';
 import {productContentHash} from '../utils/contentHash';
+
+const hasIngredientData = (p: ProductRecord) => p.completeness.hasIngredients || p.completeness.hasAllergenTags;
 import {getDb} from './db';
 import {nowIso} from './ids';
 import {SqlExecutor, SqlRow} from './sqlTypes';
@@ -62,6 +64,16 @@ export async function saveProduct(record: ProductRecord, origin: SnapshotOrigin 
     }
 
     const prev = await latestSnapshot(tx, gtin);
+    // Never replace ingredient data with an empty lookup: e.g. a database that
+    // still has no ingredients must not wipe out the user's label photo (M9).
+    if (prev && !hasIngredientData(record) && prev.hash !== hash) {
+      const {rows: prevRows} = await tx.execute('SELECT record_json FROM product_snapshot WHERE id = ?', [prev.id]);
+      const prevRecord = prevRows[0] ? (JSON.parse(String(prevRows[0].record_json)) as ProductRecord) : null;
+      if (prevRecord && hasIngredientData(prevRecord)) {
+        result = {gtin, snapshotId: prev.id, changed: false, isNew};
+        return;
+      }
+    }
     if (prev && prev.hash === hash) {
       result = {gtin, snapshotId: prev.id, changed: false, isNew};
       return;
@@ -171,4 +183,37 @@ export async function countSavedProducts(): Promise<number> {
   const db = await getDb();
   const {rows} = await db.execute('SELECT COUNT(*) AS n FROM product');
   return Number(rows[0]?.n ?? 0);
+}
+
+/**
+ * Saved products for the weekly recheck: those on a shopping list first,
+ * then the rest, least recently refreshed first.
+ */
+export async function recheckCandidates(limit: number): Promise<{gtin: string; name: string}[]> {
+  const db = await getDb();
+  const {rows} = await db.execute(
+    `SELECT p.gtin, p.name,
+            EXISTS (SELECT 1 FROM shopping_list_item i WHERE i.gtin = p.gtin) AS on_list
+     FROM product p
+     ORDER BY on_list DESC, p.updated_at ASC
+     LIMIT ?`,
+    [limit],
+  );
+  return rows.map(r => ({gtin: String(r.gtin), name: String(r.name)}));
+}
+
+/** Content hash of the newest snapshot that came from a database lookup (not a photo). */
+export async function latestLookupHash(gtin: string): Promise<string | null> {
+  const db = await getDb();
+  const {rows} = await db.execute(
+    "SELECT content_hash FROM product_snapshot WHERE gtin = ? AND origin = 'lookup' ORDER BY id DESC LIMIT 1",
+    [gtin],
+  );
+  return rows[0] ? String(rows[0].content_hash) : null;
+}
+
+/** Marks a product as refreshed without new data (moves it to the back of the recheck queue). */
+export async function touchProduct(gtin: string): Promise<void> {
+  const db = await getDb();
+  await db.execute('UPDATE product SET updated_at = ? WHERE gtin = ?', [nowIso(), gtin]);
 }

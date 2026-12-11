@@ -3,6 +3,8 @@ import {Preferences} from '../types/preferences';
 import {analyzeAdditives} from './additives';
 import {analyzeAllergy} from './allergy';
 import {analyzeFragrance} from './fragrance';
+import {analyzeGmo} from './gmo';
+import {analyzeHazards} from './hazards';
 import {analyzeNutrition} from './nutrition';
 import {analyzePackaging} from './packaging';
 import {InsightSection, ProductAnalysis} from './types';
@@ -32,6 +34,9 @@ export function analyzeProduct(
         sections.push(analyzeAdditives(p));
       }
       sections.push(analyzeNutrition(p, prefs));
+      if (prefs.gmo) {
+        sections.push(analyzeGmo(p));
+      }
       if (prefs.packaging) {
         sections.push(analyzePackaging(p));
       }
@@ -68,6 +73,12 @@ export function analyzeProduct(
 
   // Keep the first section fixed (allergy for food/personal care, warnings for
   // household); order the rest by level so concerns come before info.
+  // Hazard lists apply to every category that has an applicable list.
+  const hazards = analyzeHazards(p);
+  if (hazards) {
+    sections.push(hazards);
+  }
+
   const [first, ...rest] = sections;
   const rank = {alert: 0, caution: 1, info: 2, ok: 3};
   rest.sort((a, b) => rank[a.level] - rank[b.level]);

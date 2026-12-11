@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -14,16 +14,23 @@ import {PhotoStackScreenProps} from '../../navigation/navigationTypes';
 import {MainTabNavigationProp} from '../../navigation/navigationTypes';
 import {extractAllergensFromOcr} from '../../utils/ocrAllergenExtractor';
 import {useScanCount} from '../../providers/ScanCountProvider';
+import {ProductInsights} from '../../components/ProductInsights';
+import {mergeLabelIntoRecord} from '../../utils/labelIngredients';
 
 type Props = PhotoStackScreenProps<'PhotoResult'>;
 
 export function PhotoResultScreen({route}: Props) {
-  const {rawOcrText} = route.params;
+  const {rawOcrText, forProduct} = route.params;
   const navigation = useNavigation<MainTabNavigationProp>();
   const parentNav = useNavigation<Props['navigation']>();
   const [showRawText, setShowRawText] = useState(false);
 
   const {detected, traces, facilityWarnings, rawText} = extractAllergensFromOcr(rawOcrText);
+  // Photo taken for a recognised product (2.0 M9): merge the label into it.
+  const merged = useMemo(
+    () => (forProduct && rawText.trim() ? mergeLabelIntoRecord(forProduct, rawText) : null),
+    [forProduct, rawText],
+  );
 
   const {increment} = useScanCount();
   const incrementedRef = useRef(false);
@@ -48,6 +55,25 @@ export function PhotoResultScreen({route}: Props) {
             })
           }
         />
+      </ScrollView>
+    );
+  }
+
+  if (merged) {
+    if (merged.ingredientsSource !== 'label_photo') {
+      return (
+        <ScrollView>
+          <NoResultsBanner
+            message="We read the label but couldn't find its ingredient list. Try again with the ingredients panel filling the frame, in good light."
+            ctaLabel="Retake Photo"
+            onCta={() => parentNav.goBack()}
+          />
+        </ScrollView>
+      );
+    }
+    return (
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+        <ProductInsights record={merged} />
       </ScrollView>
     );
   }

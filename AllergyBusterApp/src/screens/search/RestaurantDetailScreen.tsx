@@ -111,7 +111,7 @@ export function RestaurantDetailScreen({route}: Props) {
                 </Text>
               </TouchableOpacity>
               <Text style={styles.externalNote}>
-                Opens your browser — use the back button to return to AllergyBuster
+                Opens your browser — use the back button to return to YourHealthIQ
               </Text>
             </View>
           ) : null}

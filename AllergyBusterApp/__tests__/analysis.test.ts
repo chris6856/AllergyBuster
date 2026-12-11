@@ -145,17 +145,17 @@ describe('analyzeProduct', () => {
   it('food: allergy first, then sections by concern; respects preferences', () => {
     const p = product({allergens: {declared: ['Milk'], traces: []}, additives: ['en:e340']});
     const a = analyzeProduct(p, ['Milk'], prefs());
-    expect(a.sections.map(s => s.id)).toEqual(['allergy', 'additives', 'nutrition', 'packaging']);
+    expect(a.sections.map(s => s.id)).toEqual(['allergy', 'additives', 'nutrition', 'packaging', 'gmo', 'hazards']);
     expect(a.sections[0].level).toBe('alert');
     expect(a.sections[0].summary).toBe('Contains your allergens: Milk / Dairy');
 
-    const noExtras = analyzeProduct(p, [], prefs({additives: false, packaging: false}));
-    expect(noExtras.sections.map(s => s.id)).toEqual(['allergy', 'nutrition']);
+    const noExtras = analyzeProduct(p, [], prefs({additives: false, packaging: false, gmo: false}));
+    expect(noExtras.sections.map(s => s.id)).toEqual(['allergy', 'nutrition', 'hazards']);
   });
 
-  it('personal care: allergy + fragrance', () => {
+  it('personal care: allergy + fragrance + hazard lists', () => {
     const a = analyzeProduct(product({category: 'personal_care', ingredientsText: 'aqua, parfum'}), [], prefs({packaging: false}));
-    expect(a.sections.map(s => s.id)).toEqual(['allergy', 'fragrance']);
+    expect(a.sections.map(s => s.id)).toEqual(['allergy', 'fragrance', 'hazards']);
   });
 
   it('household: warnings first, uses label photo text when given', () => {
