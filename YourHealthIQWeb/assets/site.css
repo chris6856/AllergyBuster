@@ -1109,3 +1109,21 @@ figcaption strong {
     transform: rotate(-4deg) translateY(26px);
   }
 }
+
+/* Live store button (a link) */
+a.store-btn.live {
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--white);
+  transition: transform 0.15s ease;
+}
+
+a.store-btn.live:hover {
+  transform: translateY(-1px);
+  color: var(--white);
+}
+
+.band-dark a.store-btn.live,
+.band-dark a.store-btn.live:hover {
+  color: var(--green-900);
+}
