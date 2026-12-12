@@ -20,6 +20,8 @@ import {AdvisorCard} from '../../components/AdvisorCard';
 import {VoiceAddSheet} from '../../components/VoiceAddSheet';
 import {ListStoreSheet} from '../../components/ListStoreSheet';
 import {SendToCartSheet} from '../../components/SendToCartSheet';
+import {InstacartSheet} from '../../components/InstacartSheet';
+import {useInstacartEnabled} from '../../services/instacart';
 import {useStoreActions, useStoreInfo, useStores} from '../../hooks/useStores';
 import {describeStoreInfo, StoreItemInfo} from '../../services/krogerStores';
 import {displayProductName, productListLabel} from '../../utils/productRecord';
@@ -88,6 +90,8 @@ export function ShoppingListScreen() {
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [storeSheet, setStoreSheet] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const [instacartOpen, setInstacartOpen] = useState(false);
+  const instacartEnabled = useInstacartEnabled();
   const rootNav = useNavigation<RootNavigationProp>();
   const {data: stores = []} = useStores();
   const storeActions = useStoreActions();
@@ -247,6 +251,16 @@ export function ShoppingListScreen() {
           </TouchableOpacity>
         ) : null}
 
+        {instacartEnabled && activeId && unchecked.length ? (
+          <TouchableOpacity
+            style={styles.scanToList}
+            onPress={() => setInstacartOpen(true)}
+            accessibilityRole="button"
+            accessibilityHint="Review this list, then shop it at a store of your choice on Instacart">
+            <Text style={styles.scanToListText}>🥕  Shop with Instacart</Text>
+          </TouchableOpacity>
+        ) : null}
+
         <View style={styles.addRow}>
           <TextInput
             value={text}
@@ -327,6 +341,14 @@ export function ShoppingListScreen() {
             rootNav.navigate('MyStores');
           }}
           onClose={() => setCartOpen(false)}
+        />
+      ) : null}
+      {activeList ? (
+        <InstacartSheet
+          visible={instacartOpen}
+          listName={activeList.name}
+          items={items}
+          onClose={() => setInstacartOpen(false)}
         />
       ) : null}
       <ListStoreSheet

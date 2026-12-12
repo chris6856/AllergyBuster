@@ -11,6 +11,10 @@ keep_vars = true
 [vars]
 KROGER_API_BASE = "https://api.kroger.com/v1"
 KROGER_REDIRECT_URI = "https://allergybuster-tips.allergybuster-tips.workers.dev/kroger/callback"
+# Instacart Developer Platform: development host until Instacart issues a
+# production key, then https://connect.instacart.com. The key itself is a
+# secret (wrangler secret put INSTACART_API_KEY); the app hides the button until it is set.
+INSTACART_API_BASE = "https://connect.dev.instacart.tools"
 
 # KV namespace for caching generated tips (one entry per date, TTL 25 hours)
 # Create with: wrangler kv namespace create TIPS_CACHE

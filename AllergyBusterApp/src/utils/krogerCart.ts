@@ -27,6 +27,23 @@ export interface CartPlan {
   notSent: string[];
 }
 
+/** What the user would be warned about on the list; shared with Instacart. */
+export function itemWarnings(it: ShoppingListItem): string[] {
+  const warnings: string[] = [];
+  if (it.recall) {
+    warnings.push(`FDA recall ${it.recall.id}: ${it.recall.reason}`);
+  }
+  if (it.approvalStatus === 'avoid') {
+    warnings.push('You marked it "Avoid"');
+  } else if (it.approvalStatus === 'needs_review') {
+    warnings.push('You marked it "Needs review"');
+  }
+  if (it.recheckNeeded) {
+    warnings.push('Ingredients changed since you reviewed it');
+  }
+  return warnings;
+}
+
 export function buildCartPlan(items: ShoppingListItem[], info: Record<string, StoreItemInfo>): CartPlan {
   const lines: CartLine[] = [];
   const notSent: string[] = [];
@@ -36,18 +53,7 @@ export function buildCartPlan(items: ShoppingListItem[], info: Record<string, St
       notSent.push(it.label);
       continue;
     }
-    const warnings: string[] = [];
-    if (it.recall) {
-      warnings.push(`FDA recall ${it.recall.id}: ${it.recall.reason}`);
-    }
-    if (it.approvalStatus === 'avoid') {
-      warnings.push('You marked it "Avoid"');
-    } else if (it.approvalStatus === 'needs_review') {
-      warnings.push('You marked it "Needs review"');
-    }
-    if (it.recheckNeeded) {
-      warnings.push('Ingredients changed since you reviewed it');
-    }
+    const warnings = itemWarnings(it);
     const p = k.price;
     lines.push({
       itemId: it.id,

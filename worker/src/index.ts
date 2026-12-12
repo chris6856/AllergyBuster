@@ -24,6 +24,7 @@
  *
  *   GET  /lookup?barcode=…[&locationId=…]        — see lookup.ts
  *   GET  /kroger/locations, /kroger/products   — see kroger.ts
+ *   GET  /instacart/status, POST /instacart/list — see instacart.ts
  *
  * Required secrets (wrangler secret put):
  *   ANTHROPIC_API_KEY
@@ -35,6 +36,7 @@ import {handleKroger} from './kroger';
 import {handleKrogerAccount} from './krogerAccount';
 import {handleLookup} from './lookup';
 import {handleExplain} from './explain';
+import {handleInstacart} from './instacart';
 
 export interface Env {
   TIPS_CACHE: KVNamespace;
@@ -50,6 +52,8 @@ export interface Env {
   KROGER_REDIRECT_URI?: string;
   EDAMAM_APP_ID?: string;
   EDAMAM_APP_KEY?: string;
+  INSTACART_API_KEY?: string;
+  INSTACART_API_BASE?: string;
 }
 
 const CORS_HEADERS = {
@@ -124,6 +128,7 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
 <li><strong>My Medicines:</strong> medicine names you type are sent directly to the U.S. National Library of Medicine (RxNav) to recognize them. When you have medicines saved and scan a medicine barcode, the barcode is sent directly to openFDA for the product's label, which is checked on your phone. Your medicine list never leaves your phone. Medicine Check is not medical advice.</li>
 <li><strong>Stores and prices:</strong> ZIP codes you search, and a list's store ID and product barcodes, are sent through our server to Kroger for nearby stores, prices, sales, aisles and stock, without anything that identifies you. Your loyalty number stays on your phone.</li>
 <li><strong>Kroger account (optional):</strong> you sign in on Kroger's website; we never see your password. Our server keeps Kroger's cart access encrypted, linked only to a random key on your phone, until you disconnect (or 180 days unused).</li>
+<li><strong>Instacart (optional):</strong> if you shop a list with Instacart, the names, quantities and barcodes of the items you choose are sent through our server to Instacart to build a shopping page, without anything that identifies you. Shopping and checkout happen on Instacart under its own privacy policy.</li>
 <li><strong>Simpler alternatives:</strong> the product's category is sent to Open Food Facts' search to find similar products. Nothing about you is sent.</li>
 <li><strong>Product searches:</strong> sent directly to Open Food Facts, and to Edamam if needed.</li>
 <li><strong>Restaurant searches:</strong> your search text and, if you use "near me", your location are sent through our server to the Google Places API. Results are cached for up to 1 hour with the location rounded to roughly 100 meters, without anything that identifies you.</li>
@@ -481,7 +486,7 @@ YourHealthIQ scans food, personal care and household products and explains what'
 5. **My Products** — mark products Approved, Needs review or Avoid. Saved products are rechecked weekly; "Recheck needed" means the ingredients changed.
 6. **Shopping lists** — several lists; add items by scanning (the app warns about allergens, recalls, Avoid products and medicine label warnings first), "Say several items" with the keyboard microphone, quick-adding approved products, or typing. Finish trip records purchases for the Shopping Advisor.
 7. **Recall alerts** — FDA recalls are checked daily against everything on the user's lists, with a notification on a match.
-8. **My Stores** — Kroger family stores: prices, sales, aisles and stock on lists, the loyalty number for checkout, and sending a list to the Kroger cart for pickup or delivery (connect a Kroger account in My Stores; checkout happens with Kroger).
+8. **My Stores** — Kroger family stores: prices, sales, aisles and stock on lists, the loyalty number for checkout, and sending a list to the Kroger cart for pickup or delivery (connect a Kroger account in My Stores; checkout happens with Kroger). Any list can also be shopped with Instacart: "Shop with Instacart" on the list opens Instacart with the chosen items, and the user picks a store and checks out there.
 9. **My Medicines and Medicine Check** — add medicines; when a medicine is scanned, its FDA label is checked for warnings related to them and for a shared active ingredient. It only reports what the label says and is not a full interaction check.
 10. **Shopping Advisor** — learns how often the user buys things and suggests items they're due to buy again. They can name it in My Preferences.
 11. **Restaurant search** and **daily tips**.
@@ -775,6 +780,12 @@ export default {
     const krogerResponse = await handleKroger(request, env);
     if (krogerResponse) {
       return krogerResponse;
+    }
+
+    // /instacart/*  (Instacart shopping-list pages — see instacart.ts)
+    const instacartResponse = await handleInstacart(request, env);
+    if (instacartResponse) {
+      return instacartResponse;
     }
 
     // /tip
