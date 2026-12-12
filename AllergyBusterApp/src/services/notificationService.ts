@@ -10,12 +10,16 @@ import type {RecallMatch} from '../storage/recallStore';
 
 const CHANNEL_ID = 'allergybuster_reminders';
 
-// 0 = Sunday, 1 = Monday, … 6 = Saturday
+/** Android status-bar icon (white heart silhouette in res/drawable-xxxhdpi etc., ic_notification.png) and tint. */
+const ANDROID_ICON = {smallIcon: 'ic_notification', color: '#2E7D32'};
+
+// 0 = Sunday, 1 = Monday, … 6 = Saturday. IDs are kept from 1.x so the new
+// text replaces the old reminders on phones that already scheduled them.
 const REMINDERS = [
   {
     id: 'reminder_wednesday',
-    title: 'Health & Beauty Reminder 💊',
-    body: "Need any health or beauty items? YourHealthIQ detects allergens in those too — scan before you buy.",
+    title: 'More than flavor in the spice rack? 🧂',
+    body: "Seasoning blends and spice mixes often hide MSG, sugar and salt. Scan the label with YourHealthIQ to see what's really in the jar.",
     dayOfWeek: 3,
     hour: 10,
     minute: 0,
@@ -23,15 +27,15 @@ const REMINDERS = [
   {
     id: 'reminder_friday',
     title: 'Going out tonight? 🍽️',
-    body: "YourHealthIQ searches restaurants and displays allergen-safe menu items. Stay safe wherever you eat.",
+    body: 'YourHealthIQ finds restaurants near you and shows their menu items with allergens, so you can ask the right questions before you order.',
     dayOfWeek: 5,
     hour: 16,
     minute: 0,
   },
   {
     id: 'reminder_saturday',
-    title: 'Grocery shopping this weekend? 🛒',
-    body: "Remember — YourHealthIQ is always with you to scan barcodes and read ingredient labels in the aisle.",
+    title: 'How processed is your cart? 🛒',
+    body: 'Many packaged foods are ultra-processed. Scan before you buy: YourHealthIQ shows how processed a product is and suggests simpler alternatives.',
     dayOfWeek: 6,
     hour: 9,
     minute: 0,
@@ -93,7 +97,7 @@ export async function notifyRecalls(matches: RecallMatch[]): Promise<boolean> {
     id: `recall_${first.recall.id}`,
     title,
     body,
-    android: {channelId: RECALL_CHANNEL_ID, pressAction: {id: 'default'}},
+    android: {channelId: RECALL_CHANNEL_ID, pressAction: {id: 'default'}, ...ANDROID_ICON},
   });
   return true;
 }
@@ -113,7 +117,7 @@ export async function notifyIngredientChanges(changed: {gtin: string; name: stri
       changed.length === 1
         ? 'It changed since you reviewed it. Open My Products to check it again before you buy.'
         : `${changed.map(c => c.name).slice(0, 3).join(', ')}. Open My Products to check them again before you buy.`,
-    android: {channelId: CHANNEL_ID, pressAction: {id: 'default'}},
+    android: {channelId: CHANNEL_ID, pressAction: {id: 'default'}, ...ANDROID_ICON},
   });
   return true;
 }
@@ -139,6 +143,7 @@ export async function scheduleWeeklyReminders(): Promise<void> {
         body: r.body,
         android: {
           channelId: CHANNEL_ID,
+          ...ANDROID_ICON,
           pressAction: {id: 'default'},
         },
       },
