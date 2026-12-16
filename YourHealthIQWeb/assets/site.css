@@ -1239,3 +1239,24 @@ a.article-card:hover {
 .article-card.soon {
   opacity: 0.7;
 }
+
+.article-stats {
+  margin: 12px 0 20px;
+}
+
+.article-stats .card {
+  text-align: center;
+  padding: 18px;
+}
+
+.article-stats strong {
+  display: block;
+  font-size: 1.8rem;
+  color: var(--green-700);
+  line-height: 1.2;
+}
+
+.article-stats span {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
