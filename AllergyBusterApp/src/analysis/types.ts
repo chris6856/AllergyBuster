@@ -38,6 +38,8 @@ export interface Finding {
   level: FindingLevel;
   title: string;
   detail?: string;
+  /** Plain-language "in everyday terms" line, shown apart from the detail (additives). */
+  everyday?: string;
   source?: SourceRef;
 }
 

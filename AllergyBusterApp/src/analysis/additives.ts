@@ -1,7 +1,7 @@
 import additivesData from '../data/additives.json';
 import {ProductRecord} from '../types/product';
 import {Finding, InsightSection, worstLevel} from './types';
-import {ADDITIVE_NOTES} from './additiveNotes';
+import {ADDITIVE_NOTES, EVERYDAY_NOTE, everydayFor} from './additiveNotes';
 import {productAdditives} from './additiveDetect';
 
 interface AdditiveInfo {
@@ -87,6 +87,7 @@ export function analyzeAdditives(p: ProductRecord): InsightSection {
       level: riskText ? 'caution' : 'info',
       title: [info.eNumber, info.name].filter(Boolean).join(' · '),
       detail: detailParts.join(' '),
+      everyday: everydayFor(code),
       source: info.efsa?.url
         ? {name: 'EFSA evaluation', url: info.efsa.url, date: info.efsa.date ?? undefined}
         : // No link: the taxonomy URL is a raw JSON file, and OFF's per-additive
@@ -102,6 +103,9 @@ export function analyzeAdditives(p: ProductRecord): InsightSection {
   const summary = flagged
     ? `${total} additive${total === 1 ? '' : 's'}, ${flagged} with an EFSA intake concern`
     : `${total} additive${total === 1 ? '' : 's'} explained`;
+  if (findings.some(f => f.everyday)) {
+    findings.push({id: 'additive-everyday-note', level: 'info', title: 'About "in everyday terms"', detail: EVERYDAY_NOTE});
+  }
   if (unknown) {
     findings.push({
       id: 'additive-unknown',

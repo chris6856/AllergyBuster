@@ -54,6 +54,14 @@ function FindingRow({f, explainable}: {f: Finding; explainable: boolean}) {
       <View style={styles.findingBody}>
         <Text style={styles.findingTitle}>{f.title}</Text>
         {f.detail ? <Text style={styles.findingDetail}>{f.detail}</Text> : null}
+        {f.everyday ? (
+          <View style={styles.everyday}>
+            <Text style={styles.everydayText}>
+              <Text style={styles.everydayLabel}>In everyday terms: </Text>
+              {f.everyday}
+            </Text>
+          </View>
+        ) : null}
         {f.source ? (
           f.source.url ? (
             <Text
@@ -149,6 +157,9 @@ const styles = StyleSheet.create({
   explainText: {fontSize: fontSizes.sm, color: colors.textPrimary, lineHeight: 19},
   explainNote: {fontSize: fontSizes.xs, color: colors.textSecondary, fontStyle: 'italic', marginTop: spacing.xs},
   findingDetail: {fontSize: fontSizes.sm, color: colors.textSecondary, lineHeight: 18, marginTop: 2},
+  everyday: {backgroundColor: colors.warningLight, borderRadius: borderRadius.md, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm, marginTop: spacing.xs},
+  everydayText: {fontSize: fontSizes.sm, color: colors.textPrimary, lineHeight: 19},
+  everydayLabel: {fontWeight: '700'},
   source: {fontSize: fontSizes.xs, color: colors.textDisabled, marginTop: 2},
   sourceLink: {fontSize: fontSizes.xs, color: colors.primary, marginTop: 2, fontWeight: '600'},
 });

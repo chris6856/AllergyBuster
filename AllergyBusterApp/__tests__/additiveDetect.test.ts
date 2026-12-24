@@ -80,6 +80,8 @@ describe('Additives card', () => {
 
   it('finds additives for records without tags (label photo, Kroger)', () => {
     const s = analyzeAdditives(product({source: 'kroger', ingredientsText: SARGENTO_TEXT, additives: []}));
-    expect(s.findings.map(f => f.title).sort()).toEqual(['E160b · Annatto', 'E235 · Natamycin', 'E460ii · Powdered cellulose']);
+    const additives = s.findings.filter(f => f.id.startsWith('additive-en:'));
+    expect(additives.map(f => f.title).sort()).toEqual(['E160b · Annatto', 'E235 · Natamycin', 'E460ii · Powdered cellulose']);
+    expect(additives.find(f => f.title.startsWith('E460ii'))?.everyday).toMatch(/wood pulp, the same material paper is made from/);
   });
 });

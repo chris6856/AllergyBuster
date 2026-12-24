@@ -119,3 +119,87 @@ export const US_ADDITIVE_ALIASES: Record<string, string> = {
   'sodium bicarbonate': 'en:e500',
   'baking soda': 'en:e500',
 };
+
+/**
+ * "In everyday terms" (owner request 2026-12-24): what an additive is, or
+ * where shoppers meet the same substance outside food, in plain words,
+ * e.g. calcium sulfate is gypsum, the mineral in drywall. Facts only:
+ * another use doesn't make an additive harmful, and the app says so once
+ * per section (EVERYDAY_NOTE). Keys are Open Food Facts additive tags; a
+ * sub-type such as en:e460ii falls back to en:e460.
+ */
+export const ADDITIVE_EVERYDAY: Record<string, string> = {
+  // Minerals and anti-caking agents
+  'en:e516': 'Calcium sulfate is gypsum, the same mineral used in drywall, plaster and blackboard chalk.',
+  'en:e170': 'Calcium carbonate is chalk and limestone. It is also the active ingredient in many antacid tablets.',
+  'en:e551': 'Silicon dioxide (silica) is the main mineral in sand and quartz. It is also in toothpaste and the "do not eat" silica gel packets.',
+  'en:e558': 'Bentonite is a clay, the same kind used in clumping cat litter.',
+  'en:e559': 'Aluminum silicate (kaolin) is the white clay used to make porcelain and paper coatings.',
+  'en:e553b': 'Talc is the mineral used in talcum powder and baby powder.',
+  'en:e172': 'Iron oxides are rust-colored minerals, also used as pigments in paint, bricks and makeup.',
+  // Plant fibers and gums
+  'en:e460': 'Cellulose is plant fiber, usually purified wood pulp, the same material paper is made from.',
+  'en:e460i': 'Microcrystalline cellulose is purified wood pulp, also used as a filler in pill tablets.',
+  'en:e466': 'Cellulose gum (CMC) is modified wood pulp, also used in toothpaste and laundry detergent.',
+  'en:e407': 'Carrageenan comes from red seaweed. It also thickens toothpaste and air-freshener gels.',
+  'en:e415': 'Xanthan gum is made by bacteria. It also thickens toothpaste and the drilling fluids used in oil wells.',
+  'en:e412': 'Guar gum is ground guar beans. It is also used in paper making, cosmetics and fracking fluids.',
+  'en:e414': 'Gum arabic is tree sap. It is the glue on envelopes and stamps and a binder in watercolor paint.',
+  'en:e406': 'Agar comes from seaweed. Labs use it in petri dishes to grow bacteria.',
+  // Waxes and coatings
+  'en:e903': 'Carnauba wax comes from palm leaves. It is also in car wax, shoe polish and floor wax.',
+  'en:e904': 'Shellac is a resin made by the lac insect, the same shellac sold as a wood finish.',
+  'en:e901': 'Beeswax is also used in candles and furniture polish.',
+  'en:e570': 'Stearic acid is a fatty acid also used in candles and soap.',
+  'en:e900': 'Dimethylpolysiloxane is a silicone, the same family of material as silicone sealants. It is also used in cosmetics and anti-foam products.',
+  // Colors
+  'en:e120': 'Carmine is a red color made from crushed cochineal insects. It is also used in lipstick and blush.',
+  'en:e171': 'Titanium dioxide is the white pigment in white paint, sunscreen and toothpaste.',
+  'en:e129': 'Red 40 is a synthetic dye made from petroleum-based chemicals. It is also used in cosmetics and medicines.',
+  'en:e102': 'Yellow 5 is a synthetic dye made from petroleum-based chemicals. It is also used in cosmetics and medicines.',
+  'en:e110': 'Yellow 6 is a synthetic dye made from petroleum-based chemicals. It is also used in cosmetics and medicines.',
+  'en:e133': 'Blue 1 is a synthetic dye made from petroleum-based chemicals. It is also used in cosmetics, mouthwash and medicines.',
+  // Preservatives and antioxidants
+  'en:e321': 'BHT is also added to rubber, plastics, petroleum products and cosmetics to stop them breaking down.',
+  'en:e320': 'BHA is also added to cosmetics, rubber and petroleum products to stop them breaking down.',
+  'en:e319': 'TBHQ is also used to stabilize varnishes, lacquers and biodiesel.',
+  'en:e211': 'Sodium benzoate is also a preservative in shampoo, mouthwash and cosmetics.',
+  'en:e202': 'Potassium sorbate is also a preservative in cosmetics and in wine making.',
+  // Acids, bases and salts
+  'en:e524': 'Sodium hydroxide is lye, the chemical in drain cleaner and soap making. In food it gives pretzels their brown, shiny crust.',
+  'en:e509': 'Calcium chloride is also the salt used to melt ice on roads and driveways.',
+  'en:e517': 'Ammonium sulfate is also a common lawn and garden fertilizer.',
+  'en:e500': 'Sodium bicarbonate is baking soda, also used as a household cleaner and deodorizer.',
+  'en:e330': 'Citric acid is also the active ingredient in many descalers and household cleaners.',
+  'en:e338': 'Phosphoric acid is also used in rust removers.',
+  'en:e339': 'One form, trisodium phosphate (TSP), is also sold as a heavy-duty cleaner for painting prep.',
+  'en:e341': 'Calcium phosphate is also a polishing ingredient in toothpaste.',
+  'en:e507': 'Hydrochloric acid is also sold as muriatic acid for cleaning pools and masonry.',
+  'en:e513': 'Sulfuric acid is also the acid in car batteries and some drain cleaners.',
+  // Other
+  'en:e1520': 'Propylene glycol is also used in some antifreeze and de-icing fluids, e-cigarette liquids and cosmetics.',
+  'en:e1521': 'Polyethylene glycol is also used in laxatives and cosmetics.',
+  'en:e422': 'Glycerin is also used in soap, lotions and cough syrup.',
+  'en:e420': 'Sorbitol is a sugar alcohol also used to sweeten toothpaste and mouthwash.',
+  'en:e433': 'Polysorbate 80 is also used in cosmetics, lotions and some medicines and vaccines.',
+  'en:e322': 'Lecithin is also used in paint, cosmetics and cooking sprays.',
+  'en:e927a': 'Azodicarbonamide is also used to make foamed plastics, such as yoga mats and shoe soles. It is not allowed in food in the EU.',
+  'en:e928': 'Benzoyl peroxide bleaches flour. It is also the active ingredient in many acne treatments.',
+  'en:e920': 'L-cysteine is often made from poultry feathers.',
+  'en:e942': 'Nitrous oxide is the "laughing gas" used by dentists. In food it pushes whipped cream out of the can.',
+  'en:e290': 'Carbon dioxide is the gas that makes soda fizzy; as a solid it is dry ice, and it is used in fire extinguishers.',
+};
+
+/** Shown once per additives section when any "everyday" line appears. */
+export const EVERYDAY_NOTE =
+  'Many additives are the same substance as, or related to, materials used outside food. Food-grade versions are purified to food standards and approved for use in food; another use on its own doesn\'t make an additive harmful.';
+
+/** The everyday line for an additive tag, falling back from a sub-type (en:e460ii) to its base (en:e460). */
+export function everydayFor(code: string): string | undefined {
+  const c = code.toLowerCase();
+  if (ADDITIVE_EVERYDAY[c]) {
+    return ADDITIVE_EVERYDAY[c];
+  }
+  const base = /^(en:e\d+)[a-z]+$/.exec(c);
+  return base ? ADDITIVE_EVERYDAY[base[1]] : undefined;
+}
