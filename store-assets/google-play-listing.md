@@ -18,7 +18,7 @@ KNOW WHAT'S INSIDE
 • Allergens: checked against your allergy profile, including "may contain" warnings
 • Additives explained: what each one is and why it's there, with European Food Safety Authority evaluations
 • Hazard lists: ingredients on California Proposition 65 and the EU cosmetics lists, with source and date
-• GMO and bioengineered labeling, nutrition against your limits, packaging and PFAS information, and label warnings on household cleaners
+• GMO and bioengineered labeling, lab-grown (cell-cultivated) and precision-fermented ingredients, nutrition against your limits, packaging and PFAS information, and label warnings on household cleaners
 • "Explain in plain words" for a simpler summary of any official finding
 • Simpler alternatives: similar products with none of your allergens and fewer additives
 • No barcode or no data? Photograph the ingredient label and it's checked the same way

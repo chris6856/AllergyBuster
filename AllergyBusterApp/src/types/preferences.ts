@@ -16,6 +16,8 @@ export interface Preferences {
   fragrance: boolean;
   /** Show GMO / bioengineered label claims, disclosures and GM-crop ingredients (food). */
   gmo: boolean;
+  /** Show lab-grown (cell-cultivated) and precision-fermented ingredients (food). */
+  labGrown: boolean;
 }
 
 // Defaults follow the 2.0 concept: additives + packaging on; sugar, sodium,
@@ -29,4 +31,5 @@ export const DEFAULT_PREFERENCES: Preferences = {
   packaging: true,
   fragrance: false,
   gmo: true,
+  labGrown: true,
 };

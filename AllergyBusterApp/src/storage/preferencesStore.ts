@@ -26,6 +26,7 @@ function sanitize(raw: Partial<Preferences> | null | undefined): Preferences {
     packaging: typeof r.packaging === 'boolean' ? r.packaging : d.packaging,
     fragrance: typeof r.fragrance === 'boolean' ? r.fragrance : d.fragrance,
     gmo: typeof r.gmo === 'boolean' ? r.gmo : d.gmo,
+    labGrown: typeof r.labGrown === 'boolean' ? r.labGrown : d.labGrown,
   };
 }
 

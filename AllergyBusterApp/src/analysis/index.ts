@@ -5,6 +5,7 @@ import {analyzeAllergy} from './allergy';
 import {analyzeFragrance} from './fragrance';
 import {analyzeGmo} from './gmo';
 import {analyzeHazards} from './hazards';
+import {analyzeLabGrown} from './labGrown';
 import {analyzeNutrition} from './nutrition';
 import {analyzePackaging} from './packaging';
 import {InsightSection, ProductAnalysis} from './types';
@@ -36,6 +37,9 @@ export function analyzeProduct(
       sections.push(analyzeNutrition(p, prefs));
       if (prefs.gmo) {
         sections.push(analyzeGmo(p));
+      }
+      if (prefs.labGrown) {
+        sections.push(analyzeLabGrown(p));
       }
       if (prefs.packaging) {
         sections.push(analyzePackaging(p));

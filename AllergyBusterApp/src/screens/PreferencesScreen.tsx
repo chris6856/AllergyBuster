@@ -228,6 +228,13 @@ export function PreferencesScreen() {
         onChange={v => save({gmo: v})}
       />
 
+      <ToggleRow
+        title="Lab-grown & precision-fermented"
+        description="Show cell-cultivated (lab-grown) meat and seafood, and animal-free proteins made by fermentation, such as animal-free whey (food)."
+        value={p.labGrown}
+        onChange={v => save({labGrown: v})}
+      />
+
       <AdvisorRow />
 
       <PremiumRow />

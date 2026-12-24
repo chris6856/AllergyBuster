@@ -24,7 +24,7 @@ import {Preferences} from '../types/preferences';
 
 /** "Additives, packaging, GMO · Sugar ≤ 10 g · Sodium ≤ 460 mg" */
 function preferencesSummary(p: Preferences): string {
-  const on = [p.additives && 'Additives', p.packaging && 'Packaging', p.fragrance && 'Fragrance', p.gmo && 'GMO'].filter(Boolean);
+  const on = [p.additives && 'Additives', p.packaging && 'Packaging', p.fragrance && 'Fragrance', p.gmo && 'GMO', p.labGrown && 'Lab-grown'].filter(Boolean);
   const limits = [
     p.addedSugar.enabled && `Sugar ≤ ${p.addedSugar.limitPerServingG} g`,
     p.sodium.enabled && `Sodium ≤ ${p.sodium.limitPerServingMg} mg`,
@@ -142,7 +142,7 @@ export function HomeScreen() {
           title="My Preferences"
           summary={preferencesSummary(preferences)}
           isSet
-          hint="Choose what YourHealthIQ highlights: additives, sugar, sodium, packaging, fragrance, GMO"
+          hint="Choose what YourHealthIQ highlights: additives, sugar, sodium, packaging, fragrance, GMO, lab-grown"
           onPress={() => navigation.navigate('Preferences')}
         />
         <SetupCard

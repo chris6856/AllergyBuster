@@ -18,7 +18,7 @@ const LEVEL_ICON: Record<FindingLevel, string> = {alert: '⚠', caution: '!', in
  * in plain language (M10). Allergy and medicine findings are never
  * paraphrased: their exact wording matters.
  */
-const EXPLAINABLE: SectionId[] = ['hazards', 'additives', 'packaging', 'fragrance', 'gmo'];
+const EXPLAINABLE: SectionId[] = ['hazards', 'additives', 'packaging', 'fragrance', 'gmo', 'labgrown'];
 
 function Explain({f}: {f: Finding}) {
   const [asked, setAsked] = useState(false);
