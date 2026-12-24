@@ -67,8 +67,10 @@ export interface LabGrownMatch {
 }
 
 /** What the product's name, ingredient list and brand say. */
-export function labGrownIn(p: Pick<ProductRecord, 'name' | 'brand' | 'ingredientsText'>): LabGrownMatch {
-  const text = `${p.name ?? ''}\n${p.ingredientsText ?? ''}`;
+export function labGrownIn(p: Pick<ProductRecord, 'name' | 'brand' | 'ingredientsText'> & {labelText?: string}): LabGrownMatch {
+  // The whole label photo too: claims like "made with precision fermentation"
+  // are often printed outside the ingredient list.
+  const text = `${p.name ?? ''}\n${p.ingredientsText ?? ''}\n${p.labelText ?? ''}`;
   const cell = CELL_TERMS.some(re => re.test(text));
   const seen = new Set<string>();
   const fermented: LabGrownMatch['fermented'] = [];
@@ -89,7 +91,7 @@ export function labGrownIn(p: Pick<ProductRecord, 'name' | 'brand' | 'ingredient
 
 export function analyzeLabGrown(p: ProductRecord): InsightSection {
   const base = {id: 'labgrown' as const, title: 'Lab-grown & precision-fermented'};
-  const productSource = {name: SOURCE_LABELS[p.source]};
+  const productSource = {name: p.ingredientsSource === 'label_photo' ? 'Your label photo' : SOURCE_LABELS[p.source]};
   const m = labGrownIn(p);
   const findings: Finding[] = [];
 
@@ -100,7 +102,7 @@ export function analyzeLabGrown(p: ProductRecord): InsightSection {
       title: 'Lab-grown (cell-cultivated) meat or seafood',
       detail:
         'The product says it is grown from animal cells rather than raised and slaughtered. In the US, its label must say so (for example "cell-cultivated chicken"). Several US states have banned or restricted its sale.',
-      source: /salmon|tuna|fish|seafood|shrimp/i.test(`${p.name} ${p.ingredientsText}`) ? FDA_CULTURED : USDA_CELL,
+      source: /salmon|tuna|fish|seafood|shrimp/i.test(`${p.name} ${p.ingredientsText} ${p.labelText ?? ''}`) ? FDA_CULTURED : USDA_CELL,
     });
   }
   for (const [i, f] of m.fermented.entries()) {
@@ -136,7 +138,7 @@ export function analyzeLabGrown(p: ProductRecord): InsightSection {
   }
 
   if (!findings.length) {
-    const text = p.ingredientsText;
+    const text = p.ingredientsText || p.labelText;
     return {
       ...base,
       summary: text ? 'No lab-grown or precision-fermented ingredients found' : 'No ingredient list to check.',

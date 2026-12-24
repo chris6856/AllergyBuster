@@ -15,7 +15,11 @@ import {MainTabNavigationProp} from '../../navigation/navigationTypes';
 import {extractAllergensFromOcr} from '../../utils/ocrAllergenExtractor';
 import {useScanCount} from '../../providers/ScanCountProvider';
 import {ProductInsights} from '../../components/ProductInsights';
-import {mergeLabelIntoRecord} from '../../utils/labelIngredients';
+import {mergeLabelIntoRecord, recordFromLabelPhoto} from '../../utils/labelIngredients';
+import {InsightSectionCard} from '../../components/InsightSectionCard';
+import {analyzeGmo} from '../../analysis/gmo';
+import {analyzeLabGrown} from '../../analysis/labGrown';
+import {usePreferences} from '../../providers/PreferencesProvider';
 
 type Props = PhotoStackScreenProps<'PhotoResult'>;
 
@@ -31,6 +35,18 @@ export function PhotoResultScreen({route}: Props) {
     () => (forProduct && rawText.trim() ? mergeLabelIntoRecord(forProduct, rawText) : null),
     [forProduct, rawText],
   );
+
+  // Photo without a barcode: also run the label-only checks the user has on.
+  const {preferences} = usePreferences();
+  const labelSections = useMemo(() => {
+    if (forProduct || !rawText.trim()) {
+      return [];
+    }
+    const record = recordFromLabelPhoto(rawText);
+    return [preferences.labGrown && analyzeLabGrown(record), preferences.gmo && analyzeGmo(record)].filter(
+      (s): s is ReturnType<typeof analyzeLabGrown> => !!s && s.findings.length > 0,
+    );
+  }, [forProduct, rawText, preferences.labGrown, preferences.gmo]);
 
   const {increment} = useScanCount();
   const incrementedRef = useRef(false);
@@ -100,6 +116,15 @@ export function PhotoResultScreen({route}: Props) {
           ))}
         </View>
       )}
+
+      {labelSections.length ? (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Also on this label</Text>
+          {labelSections.map(s => (
+            <InsightSectionCard key={s.id} section={s} initiallyOpen />
+          ))}
+        </View>
+      ) : null}
 
       {/* Collapsible raw text — hidden by default */}
       <TouchableOpacity

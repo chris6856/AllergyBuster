@@ -55,6 +55,36 @@ function cut(s: string): string {
  * (which also reads "may contain" statements); the full OCR text is kept
  * for household label-warning checks.
  */
+/**
+ * A product record built from a label photo alone (no barcode), so the
+ * Photo tab can run the label-only checks (lab-grown, GMO wording).
+ */
+export function recordFromLabelPhoto(ocrText: string): ProductRecord {
+  const ingredientsText = extractIngredientList(ocrText);
+  return {
+    id: 'label-photo',
+    name: '',
+    brand: '',
+    allergens: {declared: [], traces: []},
+    ingredientsText,
+    source: 'openfoodfacts',
+    gtin: null,
+    category: 'food',
+    categoryTags: [],
+    additives: [],
+    labels: [],
+    ingredientsAnalysis: [],
+    novaGroup: null,
+    packaging: [],
+    nutrition: null,
+    completeness: {hasIngredients: ingredientsText.length > 0, hasAllergenTags: false, hasNutrition: false, hasPackaging: false, sourceScore: null},
+    sourceUpdatedAt: null,
+    fetchedAt: new Date().toISOString(),
+    ingredientsSource: 'label_photo',
+    labelText: ocrText.trim(),
+  };
+}
+
 export function mergeLabelIntoRecord(record: ProductRecord, ocrText: string): ProductRecord {
   const ingredientsText = extractIngredientList(ocrText);
   const ocr = extractAllergensFromOcr(ocrText);

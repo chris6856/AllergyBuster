@@ -49,13 +49,17 @@ export function analyzeGmo(p: ProductRecord): InsightSection {
   const base = {id: 'gmo' as const, title: 'GMO / bioengineered'};
   const labels = new Set(p.labels.map(l => l.toLowerCase()));
   const text = p.ingredientsText;
-  const productSource = {name: SOURCE_LABELS[p.source]};
+  // Disclosures ("Contains a bioengineered food ingredient") and non-GMO
+  // wording are often printed below the ingredient list, so the whole label
+  // photo counts for those. GM-crop ingredients come from the list only.
+  const claimText = [text, p.labelText].filter(Boolean).join('\n');
+  const productSource = {name: p.ingredientsSource === 'label_photo' ? 'Your label photo' : SOURCE_LABELS[p.source]};
 
   const claimsNoGmo = labels.has('en:no-gmos') || labels.has('en:non-gmo-project') || labels.has('en:non-gmo-project-verified');
   const organic = labels.has('en:organic') || [...labels].some(l => l.endsWith('-organic'));
   const containsLabel = labels.has('en:contains-gmos') || [...labels].some(l => /bio[\s-]?engineered/.test(l));
-  const textSaysNonGmo = !!text && NEGATED.test(text);
-  const disclosed = !!text && DISCLOSURE.test(text) && !textSaysNonGmo;
+  const textSaysNonGmo = !!claimText && NEGATED.test(claimText);
+  const disclosed = !!claimText && DISCLOSURE.test(claimText) && !textSaysNonGmo;
 
   const findings: Finding[] = [];
   if (containsLabel || disclosed) {
