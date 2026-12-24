@@ -57,6 +57,32 @@ describe('labGrownIn', () => {
     expect(m('Burger', 'water, soy protein concentrate, soy leghemoglobin').fermented[0].what).toMatch(/leghemoglobin/);
   });
 
+  it('finds the other label words for lab-made food', () => {
+    const cell = ['cultivated chicken', 'cultivated fish', 'cultivated meat', 'cell based meat', 'cell-based chicken', 'cell cultured salmon'];
+    for (const t of cell) {
+      expect([t, m('', t).cell]).toEqual([t, true]);
+    }
+    const fermented: [string, string][] = [
+      ['animal free dairy', 'animal-free dairy protein'],
+      ['animal free eggs', 'animal-free egg protein'],
+      ['animal-free egg whites', 'animal-free egg protein'],
+      ['precision-fermented whey', 'an ingredient made by precision fermentation'],
+      ['water, yeast-derived protein', 'protein made by yeast'],
+      ['protein from yeast, salt', 'protein made by yeast'],
+      ['flora-based protein', 'a "flora-based" (microbe-made) ingredient'],
+    ];
+    for (const [t, what] of fermented) {
+      expect([t, m('', t).fermented.map(f => f.what)]).toEqual([t, [what]]);
+    }
+    // Ordinary yeast ingredients are not lab-made protein.
+    expect(m('', 'yeast extract, nutritional yeast, baker\'s yeast').fermented).toEqual([]);
+  });
+
+  it('gives each finding its own id', () => {
+    const s = analyzeLabGrown(product({ingredientsText: 'animal-free whey protein, animal-free egg white'}));
+    expect(new Set(s.findings.map(f => f.id)).size).toBe(s.findings.length);
+  });
+
   it('finds mycoprotein and known brands', () => {
     expect(m('Meatless pieces', 'mycoprotein (52%), rehydrated free range egg white').mycoprotein).toBe(true);
     expect(m('Chocolate milk', 'water, sugar', 'Bored Cow').brand?.name).toBe('Bored Cow');

@@ -31,9 +31,9 @@ export const GM_CROP_INGREDIENTS: {crop: string; terms: string[]}[] = [
   {crop: 'cotton', terms: ['cottonseed', 'cottonseed oil']},
 ];
 
-const DISCLOSURE = /bio-?engineered|genetically (engineered|modified)|\bgmos?\b/i;
+const DISCLOSURE = /bio[\s-]?engineered|genetically (engineered|modified)|\bgmos?\b/i;
 // Text that negates a GMO mention ("non-GMO", "not genetically engineered", "no GMOs").
-const NEGATED = /(non|not|no|free of|without)[\s-]+(bio-?engineered|genetically|gmos?\b)|gmo[\s-]*free/i;
+const NEGATED = /(non|not|no|free of|without)[\s-]+(bio[\s-]?engineered|genetically|gmos?\b)|gmo[\s-]*free/i;
 
 function wordRe(term: string): RegExp {
   return new RegExp(`(^|[^a-z])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`, 'i');
@@ -53,7 +53,7 @@ export function analyzeGmo(p: ProductRecord): InsightSection {
 
   const claimsNoGmo = labels.has('en:no-gmos') || labels.has('en:non-gmo-project') || labels.has('en:non-gmo-project-verified');
   const organic = labels.has('en:organic') || [...labels].some(l => l.endsWith('-organic'));
-  const containsLabel = labels.has('en:contains-gmos') || [...labels].some(l => l.includes('bioengineered'));
+  const containsLabel = labels.has('en:contains-gmos') || [...labels].some(l => /bio[\s-]?engineered/.test(l));
   const textSaysNonGmo = !!text && NEGATED.test(text);
   const disclosed = !!text && DISCLOSURE.test(text) && !textSaysNonGmo;
 

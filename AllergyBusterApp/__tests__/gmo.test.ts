@@ -68,3 +68,10 @@ describe('analyzeGmo', () => {
     expect(analyzeGmo(product({ingredientsText: ''})).status).toBe('insufficient_information');
   });
 });
+
+describe('bioengineered wording', () => {
+  it('reads "bio engineered" with a space, and its negation', () => {
+    expect(analyzeGmo(product({ingredientsText: 'Corn, sugar. Contains bio engineered food ingredients.'})).findings[0].id).toBe('gmo-disclosed');
+    expect(analyzeGmo(product({ingredientsText: 'Sugar, salt. Not bio engineered.'})).findings.map(f => f.id)).toEqual(['gmo-claim-text']);
+  });
+});

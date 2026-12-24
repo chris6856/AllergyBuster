@@ -34,10 +34,12 @@ const CELL_TERMS: RegExp[] = [
 /** Animal proteins or ingredients made by microbes (precision fermentation). */
 const FERMENT_TERMS: {re: RegExp; what: string; milk?: boolean; egg?: boolean}[] = [
   {re: /\b(non[\s-]*animal|animal[\s-]*free)\s+(whey|beta[\s-]*lactoglobulin|dairy|milk|casein)(\s+protein)?\b/i, what: 'animal-free dairy protein', milk: true},
-  {re: /\b(non[\s-]*animal|animal[\s-]*free)\s+egg(\s+white)?(\s+protein)?\b/i, what: 'animal-free egg protein', egg: true},
+  {re: /\b(non[\s-]*animal|animal[\s-]*free)\s+eggs?(\s+whites?)?(\s+proteins?)?\b/i, what: 'animal-free egg protein', egg: true},
   {re: /\bbeta[\s-]*lactoglobulin\b/i, what: 'beta-lactoglobulin (whey protein)', milk: true},
   {re: /\bprecision[\s-]*ferment(ation|ed)\b/i, what: 'an ingredient made by precision fermentation'},
   {re: /\b(soy\s+)?leghemoglobin\b/i, what: 'soy leghemoglobin ("heme"), made by fermentation'},
+  {re: /\byeast[\s-]*derived\s+proteins?\b|\bproteins?\s+(derived\s+)?from\s+yeast\b/i, what: 'protein made by yeast'},
+  {re: /\bflora[\s-]*based\b/i, what: 'a "flora-based" (microbe-made) ingredient'},
 ];
 
 const MYCO = /\bmycoprotein\b/i;
@@ -101,9 +103,9 @@ export function analyzeLabGrown(p: ProductRecord): InsightSection {
       source: /salmon|tuna|fish|seafood|shrimp/i.test(`${p.name} ${p.ingredientsText}`) ? FDA_CULTURED : USDA_CELL,
     });
   }
-  for (const f of m.fermented) {
+  for (const [i, f] of m.fermented.entries()) {
     findings.push({
-      id: `labgrown-ferment-${f.what.split(' ')[0].toLowerCase()}`,
+      id: `labgrown-ferment-${i}`,
       level: 'caution',
       title: `Made by precision fermentation: ${f.what}`,
       detail: f.milk
