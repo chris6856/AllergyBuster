@@ -1,7 +1,7 @@
-# YourHealthIQ App Store listing (2.0)
+# YourHealthIQ App Store listing (2.0.1)
 
 ## Promotional text (max 170)
-AllergyBuster is now YourHealthIQ. Scan any product to see allergens, additives and hazard-list ingredients in plain words, and get FDA recall alerts for your lists.
+New: find out if food is lab-grown or made by precision fermentation, and see additives in everyday terms, like the drywall mineral that firms tofu.
 
 ## Description (max 4000)
 Do we really know what's in our food? YourHealthIQ reads the label for you, and finds what the label leaves out.
@@ -9,16 +9,19 @@ Do we really know what's in our food? YourHealthIQ reads the label for you, and 
 Scan a barcode or snap a photo of the ingredient list on food, personal care and household products. YourHealthIQ checks it against your allergens and the things you care about, explains every finding in plain words, and helps you shop from a list you trust.
 
 ONE COLOR, BASED ON WHAT MATTERS TO YOU
-Every product gets an at-a-glance color from your own settings: red for your allergen, an FDA recall or a hazard-list ingredient; amber for additives, ultra-processed foods or going over your sugar and sodium limits; green when nothing you asked about was found. It's a guide to where to look, not a safety rating.
+Every product gets an at-a-glance color from your own settings: red for your allergen, an FDA recall or a hazard-list ingredient; amber for additives, lab-grown or bioengineered ingredients, ultra-processed foods or going over your sugar and sodium limits; green when nothing you asked about was found. It's a guide to where to look, not a safety rating.
 
 KNOW WHAT'S INSIDE
 • Allergens: checked against your allergy profile, including "may contain" warnings
-• Additives explained: what each one is and why it's there, with European Food Safety Authority evaluations
+• Additives explained: what each one is, why it's there and, in everyday terms, where else it's used (calcium sulfate is gypsum, as in drywall), with EFSA evaluations
 • Hazard lists: ingredients on California Proposition 65 and the EU cosmetics lists, with source and date
-• GMO and bioengineered labeling, lab-grown (cell-cultivated) and precision-fermented ingredients, nutrition against your limits, packaging and PFAS information, and label warnings on household cleaners
-• "Explain in plain words" for a simpler summary of any official finding
-• Simpler alternatives: similar products with none of your allergens and fewer additives
+• GMO and bioengineered labeling, nutrition against your limits, packaging and PFAS information, and label warnings on household cleaners
+• "Explain in plain words" for any official finding
+• Simpler alternatives with none of your allergens and fewer additives
 • No barcode or no data? Photograph the ingredient label and it's checked the same way
+
+LAB-GROWN OR NOT?
+See meat and seafood grown from animal cells ("cell-cultivated"), and animal-free proteins made by precision fermentation, with a reminder that animal-free whey and egg are still milk and egg allergens.
 
 MEDICINE CHECK
 Add the medicines you take. When you scan a medicine, YourHealthIQ reads its FDA label and points out warnings related to your medicines, such as a pain reliever's warning for people taking a blood thinner, and products that share an active ingredient. It quotes the label and always reminds you to ask your pharmacist. It isn't medical advice or a complete interaction check.
@@ -34,7 +37,7 @@ ALWAYS WATCHING
 • Weekly: saved products are rechecked, and you're told if the ingredients change
 
 YOUR STORE
-With Kroger family stores (Kroger, Ralphs, Fred Meyer, King Soopers, Harris Teeter and more): see prices, sales, aisles and stock on your list, keep your loyalty number handy at checkout, and send a list to your Kroger cart for pickup or delivery.
+With Kroger family stores (Kroger, Ralphs, Fred Meyer, King Soopers and more): see prices, sales, aisles and stock on your list, keep your loyalty number handy at checkout, and send a list to your Kroger cart for pickup or delivery.
 
 PRIVATE BY DESIGN
 No account needed. Your allergy profile, medicines, saved products and shopping lists stay on your phone. We don't sell your data.
@@ -49,14 +52,8 @@ Privacy Policy: https://yourhealthiq.health/privacy.html
 Support: https://yourhealthiq.health/contact.html
 
 ## What's New in This Version (max 4000)
-AllergyBuster is now YourHealthIQ: same app, your saved products and lists come with you, and a lot more to know about what you buy.
-
-• At-a-glance color on every product, based on your allergens and preferences
-• Additives explained in plain words, plus hazard lists, GMO labeling and "Explain in plain words"
-• Simpler alternatives with none of your allergens and fewer additives
-• FDA recall alerts for your shopping lists and weekly ingredient-change checks
-• Medicine Check: label warnings about the medicines you take
-• Multiple shopping lists, scan or say several items at once, and a Shopping Advisor
-• Kroger store prices, sales, aisles and sending lists to your Kroger cart
-• Tap any search result for full product insights
-• New: Premium subscription, $1.99 a month or $14.99 a year. AllergyBuster lifetime buyers keep their access with Restore purchases.
+• Lab-grown and precision-fermented check: see if a food contains cell-cultivated meat or seafood, or animal-free proteins made by fermentation, with a reminder that animal-free whey and egg are still allergens. Turn it on or off in My Preferences.
+• Additives in everyday terms: find out what an additive really is and where else it's used, like calcium sulfate, the gypsum in drywall.
+• Ingredient photos now check the whole label for lab-grown and bioengineered statements, including photos taken without a barcode.
+• New weekly tips on hidden MSG, sugar and salt in seasonings, and on ultra-processed foods.
+• Fixes and improvements.
