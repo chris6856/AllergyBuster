@@ -5,4 +5,4 @@ import {Platform} from 'react-native';
 // on every release bump. Build numbers can differ per platform: Play never
 // accepts a versionCode twice, so an Android-only rebuild needs a new one.
 export const APP_VERSION = '2.0.1';
-export const BUILD_NUMBER = Platform.select({ios: 52, android: 52, default: 52});
+export const BUILD_NUMBER = Platform.select({ios: 53, android: 53, default: 53});
