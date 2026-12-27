@@ -14,30 +14,33 @@ Every product gets an at-a-glance color from your own settings: red for your all
 KNOW WHAT'S INSIDE
 • Allergens: checked against your allergy profile, including "may contain" warnings
 • Additives explained: what each one is, why it's there and, in everyday terms, where else it's used (calcium sulfate is gypsum, as in drywall), with EFSA evaluations
-• Hazard lists: ingredients on California Proposition 65 and the EU cosmetics lists, with source and date
+• Hazard lists: ingredients on California Proposition 65 and the EU cosmetics lists
 • GMO and bioengineered labeling, nutrition against your limits, packaging and PFAS information, and label warnings on household cleaners
 • "Explain in plain words" for any official finding
 • Simpler alternatives with none of your allergens and fewer additives
 • No barcode or no data? Photograph the ingredient label and it's checked the same way
 
 LAB-GROWN OR NOT?
-See meat and seafood grown from animal cells ("cell-cultivated"), and animal-free proteins made by precision fermentation, with a reminder that animal-free whey and egg are still milk and egg allergens.
+See meat and seafood grown from animal cells ("cell-cultivated"), and animal-free proteins made by precision fermentation, with a reminder that animal-free whey and egg are still allergens.
+
+BANNED IN EUROPE, ALLOWED HERE
+Additives legal in U.S. food but not in EU food, like potassium bromate ("bromated flour") and titanium dioxide, are flagged with what each side's rules say.
 
 MEDICINE CHECK
 Add the medicines you take. When you scan a medicine, YourHealthIQ reads its FDA label and points out warnings related to your medicines, such as a pain reliever's warning for people taking a blood thinner, and products that share an active ingredient. It quotes the label and always reminds you to ask your pharmacist. It isn't medical advice or a complete interaction check.
 
 SHOP FROM A LIST YOU TRUST
 • Mark products Approved, Needs review or Avoid; they're saved in My Products
-• Build as many shopping lists as you like: scan items in, say several at once with the keyboard microphone, or type them
-• Scanning to a list stops to warn you about your allergens, recalls and products you marked Avoid
-• Shopping Advisor learns how often you buy things and suggests what you're due to buy again
+• Build as many shopping lists as you like: scan, say or type items in
+• Scanning to a list warns you about your allergens, recalls and products you marked Avoid
+• Shopping Advisor suggests what you're due to buy again
 
 ALWAYS WATCHING
-• Daily: FDA recalls are checked against everything on your shopping lists, with a notification if there's a match
+• Daily: FDA recalls are checked against your shopping lists, with a notification if there's a match
 • Weekly: saved products are rechecked, and you're told if the ingredients change
 
 YOUR STORE
-With Kroger family stores (Kroger, Ralphs, Fred Meyer, King Soopers and more): see prices, sales, aisles and stock on your list, keep your loyalty number handy at checkout, and send a list to your Kroger cart for pickup or delivery.
+With Kroger family stores (Kroger, Ralphs, Fred Meyer, King Soopers and more): see prices, sales, aisles and stock on your list, and send a list to your Kroger cart for pickup or delivery.
 
 PRIVATE BY DESIGN
 No account needed. Your allergy profile, medicines, saved products and shopping lists stay on your phone. We don't sell your data.
