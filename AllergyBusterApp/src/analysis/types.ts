@@ -40,6 +40,8 @@ export interface Finding {
   detail?: string;
   /** Plain-language "in everyday terms" line, shown apart from the detail (additives). */
   everyday?: string;
+  /** Additive allowed in U.S. food but not in EU food: what each side's rules say. */
+  euNotAllowed?: string;
   source?: SourceRef;
 }
 

@@ -54,6 +54,7 @@ Support: https://yourhealthiq.health/contact.html
 ## What's New in This Version (max 4000)
 • Lab-grown and precision-fermented check: see if a food contains cell-cultivated meat or seafood, or animal-free proteins made by fermentation, with a reminder that animal-free whey and egg are still allergens. Turn it on or off in My Preferences.
 • Additives in everyday terms: find out what an additive really is and where else it's used, like calcium sulfate, the gypsum in drywall.
+• Not allowed in EU food: additives that are legal in the U.S. but not in Europe, such as potassium bromate and titanium dioxide, are now clearly flagged.
 • Ingredient photos now check the whole label for lab-grown and bioengineered statements, including photos taken without a barcode.
 • New weekly tips on hidden MSG, sugar and salt in seasonings, and on ultra-processed foods.
 • Fixes and improvements.

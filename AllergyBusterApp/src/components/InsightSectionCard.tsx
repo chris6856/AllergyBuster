@@ -54,6 +54,14 @@ function FindingRow({f, explainable}: {f: Finding; explainable: boolean}) {
       <View style={styles.findingBody}>
         <Text style={styles.findingTitle}>{f.title}</Text>
         {f.detail ? <Text style={styles.findingDetail}>{f.detail}</Text> : null}
+        {f.euNotAllowed ? (
+          <View style={styles.eu}>
+            <Text style={styles.euText}>
+              <Text style={styles.euLabel}>Not allowed in EU food: </Text>
+              {f.euNotAllowed}
+            </Text>
+          </View>
+        ) : null}
         {f.everyday ? (
           <View style={styles.everyday}>
             <Text style={styles.everydayText}>
@@ -160,6 +168,9 @@ const styles = StyleSheet.create({
   everyday: {backgroundColor: colors.warningLight, borderRadius: borderRadius.md, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm, marginTop: spacing.xs},
   everydayText: {fontSize: fontSizes.sm, color: colors.textPrimary, lineHeight: 19},
   everydayLabel: {fontWeight: '700'},
+  eu: {backgroundColor: '#FDECEA', borderRadius: borderRadius.md, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm, marginTop: spacing.xs},
+  euText: {fontSize: fontSizes.sm, color: colors.textPrimary, lineHeight: 19},
+  euLabel: {fontWeight: '700', color: colors.danger},
   source: {fontSize: fontSizes.xs, color: colors.textDisabled, marginTop: 2},
   sourceLink: {fontSize: fontSizes.xs, color: colors.primary, marginTop: 2, fontWeight: '600'},
 });

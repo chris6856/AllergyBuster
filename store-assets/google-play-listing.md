@@ -58,6 +58,7 @@ Privacy policy: https://yourhealthiq.health/privacy.html
 ## What's new (max 500)
 • Lab-grown check: cell-cultivated meat and animal-free proteins made by fermentation, with allergen reminders
 • Additives in everyday terms, like calcium sulfate, the gypsum in drywall
+• Additives not allowed in EU food, like potassium bromate, are flagged
 • Ingredient photos check the whole label for lab-grown and bioengineered statements
 • New weekly tips on hidden MSG, sugar and salt, and ultra-processed foods
 • YourHealthIQ notification icon, fixes and improvements

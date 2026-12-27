@@ -1,7 +1,7 @@
 import additivesData from '../data/additives.json';
 import {ProductRecord} from '../types/product';
 import {Finding, InsightSection, worstLevel} from './types';
-import {ADDITIVE_NOTES, EVERYDAY_NOTE, everydayFor} from './additiveNotes';
+import {ADDITIVE_NOTES, EU_NOT_ALLOWED, EU_SOURCE, EVERYDAY_NOTE, everydayFor} from './additiveNotes';
 import {productAdditives} from './additiveDetect';
 
 interface AdditiveInfo {
@@ -82,13 +82,17 @@ export function analyzeAdditives(p: ProductRecord): InsightSection {
       riskText,
       info.efsa && !riskText ? `Evaluated by EFSA${info.efsa.date ? ` (${info.efsa.date.slice(0, 4)})` : ''}.` : undefined,
     ].filter(Boolean);
+    const eu = EU_NOT_ALLOWED[code.toLowerCase()];
     findings.push({
       id: `additive-${code}`,
-      level: riskText ? 'caution' : 'info',
+      level: riskText || eu ? 'caution' : 'info',
       title: [info.eNumber, info.name].filter(Boolean).join(' · '),
       detail: detailParts.join(' '),
       everyday: everydayFor(code),
-      source: info.efsa?.url
+      euNotAllowed: eu,
+      source: eu && !info.efsa?.url
+        ? EU_SOURCE
+        : info.efsa?.url
         ? {name: 'EFSA evaluation', url: info.efsa.url, date: info.efsa.date ?? undefined}
         : // No link: the taxonomy URL is a raw JSON file, and OFF's per-additive
           // pages now require an account (found in TestFlight 2.0.0 (44)).
@@ -99,9 +103,15 @@ export function analyzeAdditives(p: ProductRecord): InsightSection {
   findings.sort((a, b) => (a.level === b.level ? a.title.localeCompare(b.title) : a.level === 'caution' ? -1 : 1));
 
   const flagged = findings.filter(f => f.level === 'caution').length;
+  const euCount = findings.filter(f => f.euNotAllowed).length;
+  const efsaCount = findings.filter(f => f.level === 'caution' && !f.euNotAllowed).length;
   const total = codes.length;
-  const summary = flagged
-    ? `${total} additive${total === 1 ? '' : 's'}, ${flagged} with an EFSA intake concern`
+  const parts = [
+    euCount ? `${euCount} not allowed in EU food` : '',
+    efsaCount ? `${efsaCount} with an EFSA intake concern` : '',
+  ].filter(Boolean);
+  const summary = parts.length
+    ? `${total} additive${total === 1 ? '' : 's'}, ${parts.join(', ')}`
     : `${total} additive${total === 1 ? '' : 's'} explained`;
   if (findings.some(f => f.everyday)) {
     findings.push({id: 'additive-everyday-note', level: 'info', title: 'About "in everyday terms"', detail: EVERYDAY_NOTE});
