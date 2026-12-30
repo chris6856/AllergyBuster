@@ -50,7 +50,7 @@ for page in sorted(SRC.glob('*.html')):
     out = HEAD.format(
         title=meta['title'], desc=meta['desc'], file=page.name,
         ogtitle=meta['title'].split(' | ')[0],
-        ogtype='article' if page.stem.startswith('whats-behind-') else 'website',
+        ogtype='article' if '"@type":"Article"' in text else 'website',
         image=f'assets/share/{page.stem}.png' if big else 'assets/app-icon-560.png',
         imagesize='  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">\n' if big else '',
         card='summary_large_image' if big else 'summary') + h + '  <main id="main">\n' + body.rstrip() + '\n  </main>\n\n' + footer + '</body>\n</html>\n'

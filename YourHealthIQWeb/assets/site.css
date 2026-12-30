@@ -1261,3 +1261,10 @@ a.article-card:hover {
   color: var(--ink-soft);
   font-size: 0.95rem;
 }
+
+.article .tip {
+  background: var(--amber-bg);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 1rem;
+}

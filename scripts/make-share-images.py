@@ -16,6 +16,7 @@ CARDS = {
     'articles': ("What's behind your food", 'Everyday foods, explained: ingredients, processing and labels'),
     'whats-behind-milk': ("What's behind milk?", 'Lactose, added vitamins, pasteurization, labels, and lactose-free vs. milk allergy'),
     'whats-behind-butter': ("What's behind butter?", 'Cream, salt and color, ghee, and butter vs. margarine and plant-based spreads'),
+    'banned-in-europe-additives': ('Banned in Europe, allowed here', '7 U.S. food additives the EU doesn\'t allow, and how to spot them'),
     'whats-behind-chocolate': ("What's behind chocolate?", 'What "% cacao" means, hidden milk, caffeine, and lead and cadmium'),
 }
 
